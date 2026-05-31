@@ -1,0 +1,22 @@
+package br.com.evoluwill.chd.application.usecases.member.retrieve.list;
+
+import java.util.Objects;
+
+import br.com.evoluwill.chd.domain.member.MemberGateway;
+import br.com.evoluwill.chd.domain.pagination.Pagination;
+import br.com.evoluwill.chd.domain.pagination.SearchQuery;
+
+public class DefaultListMemberUseCase extends ListMemberUseCase {
+
+    private final MemberGateway memberGateway;
+
+    public DefaultListMemberUseCase(final MemberGateway memberGateway) {
+        this.memberGateway = Objects.requireNonNull(memberGateway);
+    }
+
+    @Override
+    public Pagination<MemberListOutput> execute(final SearchQuery query) {
+        return this.memberGateway.findAll(query)
+                .map(MemberListOutput::from);
+    }
+}
