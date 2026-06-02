@@ -1,0 +1,12 @@
+postgres:
+  username: postgres
+  password: 9655
+  schema: adm_chd
+  url: localhost:5432
+
+spring:
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.amqp.autoconfigure.RabbitAutoConfiguration
+      - org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration
+      - org.springframework.boot.autoconfigure.security.oauth2.resource.servlet.OAuth2ResourceServerAutoConfiguration

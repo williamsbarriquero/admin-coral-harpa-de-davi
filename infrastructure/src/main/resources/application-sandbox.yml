@@ -1,0 +1,24 @@
+amqp:
+  admin:
+    auto-create: ${AMQP_ADMIN_AUTO_CREATE:true}
+  host: ${AMQP_RABBIT_HOST}
+  port: ${AMQP_RABBIT_PORT}
+  username: ${AMQP_RABBIT_USERNAME}
+  password: ${AMQP_RABBIT_PASSWORD}
+
+keycloak:
+  realm: ${KEYCLOAK_REALM:admin-chd}
+  host: ${KEYCLOAK_HOST:http://localhost:8443}
+
+postgres:
+  username: ${DATABASE_POSTGRES_USERNAME:postgres}
+  password: ${DATABASE_POSTGRES_PASSWORD:9655}
+  schema: adm_chd
+  url: ${DATABASE_POSTGRES_URL:localhost:5432}
+
+server:
+  port: 8080
+  jetty:
+    threads:
+      max: 10
+      min: 2
