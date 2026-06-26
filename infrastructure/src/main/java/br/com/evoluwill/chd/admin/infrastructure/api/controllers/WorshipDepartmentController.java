@@ -7,16 +7,17 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
 import br.com.evoluwill.chd.admin.application.usecases.worshipdepartment.create.CreateWorshipDepartmentCommand;
+import br.com.evoluwill.chd.admin.application.usecases.worshipdepartment.create.CreateWorshipDepartmentOutput;
 import br.com.evoluwill.chd.admin.application.usecases.worshipdepartment.create.CreateWorshipDepartmentUseCase;
 import br.com.evoluwill.chd.admin.application.usecases.worshipdepartment.delete.DeleteWorshipDepartmentUseCase;
 import br.com.evoluwill.chd.admin.application.usecases.worshipdepartment.retrieve.get.GetWorshipDepartmentByIdUseCase;
 import br.com.evoluwill.chd.admin.application.usecases.worshipdepartment.retrieve.list.ListWorshipDepartmentUseCase;
 import br.com.evoluwill.chd.admin.application.usecases.worshipdepartment.update.UpdateWorshipDepartmentCommand;
+import br.com.evoluwill.chd.admin.application.usecases.worshipdepartment.update.UpdateWorshipDepartmentOutput;
 import br.com.evoluwill.chd.admin.application.usecases.worshipdepartment.update.UpdateWorshipDepartmentUseCase;
 import br.com.evoluwill.chd.admin.infrastructure.api.WorshipDepartmentAPI;
 import br.com.evoluwill.chd.admin.infrastructure.worshipdepartment.models.CreateWorshipDepartmentRequest;
 import br.com.evoluwill.chd.admin.infrastructure.worshipdepartment.models.UpdateWorshipDepartmentRequest;
-import br.com.evoluwill.chd.admin.infrastructure.worshipdepartment.models.WorshipDepartmentListResponse;
 import br.com.evoluwill.chd.admin.infrastructure.worshipdepartment.models.WorshipDepartmentResponse;
 import br.com.evoluwill.chd.admin.infrastructure.worshipdepartment.presenters.WorshipDepartmentApiPresenter;
 
@@ -43,7 +44,7 @@ public class WorshipDepartmentController implements WorshipDepartmentAPI {
     }
 
     @Override
-    public ResponseEntity<?> create(final CreateWorshipDepartmentRequest input) {
+    public ResponseEntity<CreateWorshipDepartmentOutput> create(final CreateWorshipDepartmentRequest input) {
         final var aCommand = CreateWorshipDepartmentCommand.with(
                 input.name(),
                 input.isActive());
@@ -54,7 +55,7 @@ public class WorshipDepartmentController implements WorshipDepartmentAPI {
     }
 
     @Override
-    public List<WorshipDepartmentListResponse> list() {
+    public List<WorshipDepartmentResponse> list() {
         return this.listWorshipDepartmentUseCase.execute(null).stream()
                 .map(WorshipDepartmentApiPresenter::present)
                 .toList();
@@ -66,7 +67,9 @@ public class WorshipDepartmentController implements WorshipDepartmentAPI {
     }
 
     @Override
-    public ResponseEntity<?> updateById(final String id, final UpdateWorshipDepartmentRequest input) {
+    public ResponseEntity<UpdateWorshipDepartmentOutput> updateById(
+            final String id,
+            final UpdateWorshipDepartmentRequest input) {
         final var aCommand = UpdateWorshipDepartmentCommand.with(
                 id,
                 input.name(),

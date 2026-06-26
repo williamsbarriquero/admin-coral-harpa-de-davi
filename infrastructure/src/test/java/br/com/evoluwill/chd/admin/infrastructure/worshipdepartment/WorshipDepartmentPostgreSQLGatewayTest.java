@@ -5,6 +5,7 @@ import java.util.Comparator;
 import java.util.List;
 
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -13,6 +14,8 @@ import br.com.evoluwill.chd.admin.domain.worshipdepartment.WorshipDepartment;
 import br.com.evoluwill.chd.admin.domain.worshipdepartment.WorshipDepartmentID;
 import br.com.evoluwill.chd.admin.infrastructure.worshipdepartment.persistence.WorshipDepartmentJpaEntity;
 import br.com.evoluwill.chd.admin.infrastructure.worshipdepartment.persistence.WorshipDepartmentRepository;
+import br.com.evoluwill.chd.admin.domain.fixture.WorshipDepartmentFixture;
+import br.com.evoluwill.chd.admin.domain.fixture.TestIdsFixture;
 
 @PostgreSQLGatewayTest
 class WorshipDepartmentPostgreSQLGatewayTest {
@@ -24,14 +27,16 @@ class WorshipDepartmentPostgreSQLGatewayTest {
     private WorshipDepartmentRepository worshipDepartmentRepository;
 
     @Test
+    @DisplayName("should inject dependencies")
     void testDependenciesInjected() {
         Assertions.assertNotNull(worshipDepartmentGateway);
         Assertions.assertNotNull(worshipDepartmentRepository);
     }
 
     @Test
-    void givenAValidWorshipDepartment_whenCallsCreate_shouldReturnANewWorshipDepartment() {
-        final var expectedName = "Coral";
+    @DisplayName("Given a valid worship department, when calls create, should return a new worship department")
+    void testGivenAValidWorshipDepartmentWhenCallsCreateShouldReturnANewWorshipDepartment() {
+        final var expectedName = WorshipDepartmentFixture.NAME;
         final var expectedIsActive = true;
 
         final var aWorshipDepartment = WorshipDepartment.newWorshipDepartment(expectedName, expectedIsActive);
@@ -62,8 +67,9 @@ class WorshipDepartmentPostgreSQLGatewayTest {
     }
 
     @Test
-    void givenAValidWorshipDepartment_whenCallsUpdate_shouldReturnWorshipDepartmentUpdated() {
-        final var expectedName = "Coral";
+    @DisplayName("Given a valid worship department, when calls update, should return worship department updated")
+    void testGivenAValidWorshipDepartmentWhenCallsUpdateShouldReturnWorshipDepartmentUpdated() {
+        final var expectedName = WorshipDepartmentFixture.NAME;
         final var expectedIsActive = true;
 
         final var aWorshipDepartment = WorshipDepartment.newWorshipDepartment("Cor", expectedIsActive);
@@ -105,8 +111,9 @@ class WorshipDepartmentPostgreSQLGatewayTest {
     }
 
     @Test
-    void givenAValidWorshipDepartmentInactive_whenCallsUpdateActivating_shouldActivate() {
-        final var expectedName = "Coral";
+    @DisplayName("Given a valid worship department inactive, when calls update activating, should activate")
+    void testGivenAValidWorshipDepartmentInactiveWhenCallsUpdateActivatingShouldActivate() {
+        final var expectedName = WorshipDepartmentFixture.NAME;
         final var expectedIsActive = true;
 
         final var aWorshipDepartment = WorshipDepartment.newWorshipDepartment(expectedName, false);
@@ -136,8 +143,9 @@ class WorshipDepartmentPostgreSQLGatewayTest {
     }
 
     @Test
-    void givenAValidWorshipDepartmentActive_whenCallsUpdateInactivating_shouldDeactivate() {
-        final var expectedName = "Coral";
+    @DisplayName("Given a valid worship department active, when calls update inactivating, should deactivate")
+    void testGivenAValidWorshipDepartmentActiveWhenCallsUpdateInactivatingShouldDeactivate() {
+        final var expectedName = WorshipDepartmentFixture.NAME;
         final var expectedIsActive = false;
 
         final var aWorshipDepartment = WorshipDepartment.newWorshipDepartment(expectedName, true);
@@ -167,8 +175,9 @@ class WorshipDepartmentPostgreSQLGatewayTest {
     }
 
     @Test
-    void givenAPrePersistedWorshipDepartment_whenCallsDeleteById_shouldDeleteWorshipDepartment() {
-        final var aWorshipDepartment = WorshipDepartment.newWorshipDepartment("Coral", true);
+    @DisplayName("Given a pre persisted worship department, when calls delete by id, should delete worship department")
+    void testGivenAPrePersistedWorshipDepartmentWhenCallsDeleteByIdShouldDeleteWorshipDepartment() {
+        final var aWorshipDepartment = WorshipDepartment.newWorshipDepartment(WorshipDepartmentFixture.NAME, true);
 
         worshipDepartmentRepository.saveAndFlush(WorshipDepartmentJpaEntity.from(aWorshipDepartment));
 
@@ -181,7 +190,8 @@ class WorshipDepartmentPostgreSQLGatewayTest {
     }
 
     @Test
-    void givenInvalidWorshipDepartmentId_whenCallsDeleteById_shouldNotFail() {
+    @DisplayName("Given invalid worship department id, when calls delete by id, should not fail")
+    void testGivenInvalidWorshipDepartmentIdWhenCallsDeleteByIdShouldNotFail() {
         Assertions.assertEquals(0, worshipDepartmentRepository.count());
 
         worshipDepartmentGateway.deleteById(WorshipDepartmentID.from("invalid"));
@@ -190,8 +200,9 @@ class WorshipDepartmentPostgreSQLGatewayTest {
     }
 
     @Test
-    void givenAPrePersistedWorshipDepartment_whenCallsFindById_shouldReturnWorshipDepartment() {
-        final var expectedName = "Coral";
+    @DisplayName("Given a pre persisted worship department, when calls find by id, should return worship department")
+    void testGivenAPrePersistedWorshipDepartmentWhenCallsFindByIdShouldReturnWorshipDepartment() {
+        final var expectedName = WorshipDepartmentFixture.NAME;
         final var expectedIsActive = true;
 
         final var aWorshipDepartment = WorshipDepartment.newWorshipDepartment(expectedName, expectedIsActive);
@@ -217,15 +228,17 @@ class WorshipDepartmentPostgreSQLGatewayTest {
     }
 
     @Test
-    void givenInvalidWorshipDepartmentId_whenCallsFindById_shouldReturnEmpty() {
+    @DisplayName("Given invalid worship department id, when calls find by id, should return empty")
+    void testGivenInvalidWorshipDepartmentIdWhenCallsFindByIdShouldReturnEmpty() {
         final var actualWorshipDepartment = worshipDepartmentGateway.findById(WorshipDepartmentID.from("empty"));
 
         Assertions.assertTrue(actualWorshipDepartment.isEmpty());
     }
 
     @Test
-    void givenAPrePersistedWorshipDepartment_whenCallsFindByName_shouldReturnWorshipDepartment() {
-        final var expectedName = "Coral";
+    @DisplayName("Given a pre persisted worship department, when calls find by name, should return worship department")
+    void testGivenAPrePersistedWorshipDepartmentWhenCallsFindByNameShouldReturnWorshipDepartment() {
+        final var expectedName = WorshipDepartmentFixture.NAME;
 
         final var aWorshipDepartment = WorshipDepartment.newWorshipDepartment(expectedName, true);
 
@@ -242,14 +255,16 @@ class WorshipDepartmentPostgreSQLGatewayTest {
     }
 
     @Test
-    void givenInvalidWorshipDepartmentName_whenCallsFindByName_shouldReturnEmpty() {
+    @DisplayName("Given invalid worship department name, when calls find by name, should return empty")
+    void testGivenInvalidWorshipDepartmentNameWhenCallsFindByNameShouldReturnEmpty() {
         final var actualWorshipDepartment = worshipDepartmentGateway.findByName("Inexistente");
 
         Assertions.assertTrue(actualWorshipDepartment.isEmpty());
     }
 
     @Test
-    void givenEmptyWorshipDepartments_whenCallsFindAll_shouldReturnEmptyList() {
+    @DisplayName("Given empty worship departments, when calls find all, should return empty list")
+    void testGivenEmptyWorshipDepartmentsWhenCallsFindAllShouldReturnEmptyList() {
         Assertions.assertEquals(0, worshipDepartmentRepository.count());
 
         final var actualResult = worshipDepartmentGateway.findAll();
@@ -258,9 +273,10 @@ class WorshipDepartmentPostgreSQLGatewayTest {
     }
 
     @Test
-    void givenPrePersistedWorshipDepartments_whenCallsFindAll_shouldReturnAll() {
-        final var coral = WorshipDepartment.newWorshipDepartment("Coral", true);
-        final var louvor = WorshipDepartment.newWorshipDepartment("Louvor", true);
+    @DisplayName("Given pre persisted worship departments, when calls find all, should return all")
+    void testGivenPrePersistedWorshipDepartmentsWhenCallsFindAllShouldReturnAll() {
+        final var coral = WorshipDepartment.newWorshipDepartment(WorshipDepartmentFixture.NAME, true);
+        final var louvor = WorshipDepartment.newWorshipDepartment(WorshipDepartmentFixture.NAME_LOUVOR, true);
         final var jovens = WorshipDepartment.newWorshipDepartment("Jovens", true);
 
         Assertions.assertEquals(0, worshipDepartmentRepository.count());
@@ -281,9 +297,10 @@ class WorshipDepartmentPostgreSQLGatewayTest {
     }
 
     @Test
-    void givenPrePersistedWorshipDepartments_whenCallsExistsByIds_shouldReturnIds() {
-        final var coral = WorshipDepartment.newWorshipDepartment("Coral", true);
-        final var louvor = WorshipDepartment.newWorshipDepartment("Louvor", true);
+    @DisplayName("Given pre persisted worship departments, when calls exists by ids, should return ids")
+    void testGivenPrePersistedWorshipDepartmentsWhenCallsExistsByIdsShouldReturnIds() {
+        final var coral = WorshipDepartment.newWorshipDepartment(WorshipDepartmentFixture.NAME, true);
+        final var louvor = WorshipDepartment.newWorshipDepartment(WorshipDepartmentFixture.NAME_LOUVOR, true);
         final var jovens = WorshipDepartment.newWorshipDepartment("Jovens", true);
 
         Assertions.assertEquals(0, worshipDepartmentRepository.count());
@@ -296,7 +313,7 @@ class WorshipDepartmentPostgreSQLGatewayTest {
         Assertions.assertEquals(3, worshipDepartmentRepository.count());
 
         final var expectedIds = List.of(coral.getId(), louvor.getId());
-        final var ids = List.of(coral.getId(), louvor.getId(), WorshipDepartmentID.from("123"));
+        final var ids = List.of(coral.getId(), louvor.getId(), TestIdsFixture.worshipDepartmentId());
 
         final var actualResult = worshipDepartmentGateway.existsByIds(ids);
 

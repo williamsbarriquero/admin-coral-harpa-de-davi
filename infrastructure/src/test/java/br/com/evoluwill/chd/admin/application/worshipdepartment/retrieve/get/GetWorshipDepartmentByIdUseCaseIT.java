@@ -1,6 +1,7 @@
 package br.com.evoluwill.chd.admin.application.worshipdepartment.retrieve.get;
 
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
@@ -10,6 +11,9 @@ import br.com.evoluwill.chd.admin.domain.exceptions.NotFoundException;
 import br.com.evoluwill.chd.admin.domain.worshipdepartment.WorshipDepartment;
 import br.com.evoluwill.chd.admin.domain.worshipdepartment.WorshipDepartmentGateway;
 import br.com.evoluwill.chd.admin.domain.worshipdepartment.WorshipDepartmentID;
+import br.com.evoluwill.chd.admin.domain.fixture.WorshipDepartmentFixture;
+import br.com.evoluwill.chd.admin.domain.fixture.TestIdsFixture;
+import br.com.evoluwill.chd.admin.domain.fixture.TestMessagesFixture;
 
 @IntegrationTest
 class GetWorshipDepartmentByIdUseCaseIT {
@@ -21,8 +25,9 @@ class GetWorshipDepartmentByIdUseCaseIT {
     private WorshipDepartmentGateway worshipDepartmentGateway;
 
     @Test
-    void givenAValidId_whenCallsGetWorshipDepartment_shouldReturnWorshipDepartment() {
-        final var expectedName = "Coral";
+    @DisplayName("Given a valid id, when calls get worship department, should return worship department")
+    void testGivenAValidIdWhenCallsGetWorshipDepartmentShouldReturnWorshipDepartment() {
+        final var expectedName = WorshipDepartmentFixture.NAME;
         final var expectedIsActive = true;
 
         final var aWorshipDepartment = worshipDepartmentGateway
@@ -41,10 +46,11 @@ class GetWorshipDepartmentByIdUseCaseIT {
     }
 
     @Test
-    void givenAValidId_whenCallsGetWorshipDepartmentAndDoesNotExists_shouldReturnNotFound() {
-        final var expectedErrorMessage = "WorshipDepartment with ID 123 was not found";
+    @DisplayName("Given a valid id, when calls get worship department and does not exists, should return not found")
+    void testGivenAValidIdWhenCallsGetWorshipDepartmentAndDoesNotExistsShouldReturnNotFound() {
+        final var expectedErrorMessage = TestMessagesFixture.worshipDepartmentNotFoundMessage();
 
-        final var expectedId = WorshipDepartmentID.from("123");
+        final var expectedId = TestIdsFixture.worshipDepartmentId();
 
         final var actualException = Assertions.assertThrows(NotFoundException.class, () -> {
             useCase.execute(expectedId.getValue());

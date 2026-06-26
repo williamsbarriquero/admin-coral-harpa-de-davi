@@ -3,6 +3,7 @@ package br.com.evoluwill.chd.admin.application.member.delete;
 import java.time.LocalDate;
 
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
@@ -14,6 +15,8 @@ import br.com.evoluwill.chd.admin.domain.member.MemberGateway;
 import br.com.evoluwill.chd.admin.domain.member.MemberID;
 import br.com.evoluwill.chd.admin.domain.member.MemberType;
 import br.com.evoluwill.chd.admin.infrastructure.member.persistence.MemberRepository;
+import br.com.evoluwill.chd.admin.domain.fixture.MemberFixture;
+import br.com.evoluwill.chd.admin.domain.fixture.TestIdsFixture;
 
 @IntegrationTest
 class DeleteMemberUseCaseIT {
@@ -28,9 +31,10 @@ class DeleteMemberUseCaseIT {
     private MemberRepository memberRepository;
 
     @Test
-    void givenAValidMemberId_whenCallsDeleteMember_shouldDeleteMember() {
+    @DisplayName("Given a valid member id, when calls delete member, should delete member")
+    void testGivenAValidMemberIdWhenCallsDeleteMemberShouldDeleteMember() {
         final var aMember = memberGateway.create(
-                Member.newMember("John Doe", "11999999999", LocalDate.of(1990, 1, 1), true, MemberType.COMPONENT));
+                MemberFixture.newDefaultMember());
 
         final var expectedId = aMember.getId();
 
@@ -43,11 +47,12 @@ class DeleteMemberUseCaseIT {
     }
 
     @Test
-    void givenAnInvalidMemberId_whenCallsDeleteMember_shouldBeOk() {
+    @DisplayName("Given an invalid member id, when calls delete member, should be ok")
+    void testGivenAnInvalidMemberIdWhenCallsDeleteMemberShouldBeOk() {
         memberGateway.create(
-                Member.newMember("John Doe", "11999999999", LocalDate.of(1990, 1, 1), true, MemberType.COMPONENT));
+                MemberFixture.newDefaultMember());
 
-        final var expectedId = MemberID.from("123");
+        final var expectedId = TestIdsFixture.memberId();
 
         Assertions.assertEquals(1, memberRepository.count());
 

@@ -1,6 +1,6 @@
 package br.com.evoluwill.chd.admin.domain.worshipdepartment;
 
-import br.com.evoluwill.chd.admin.domain.validation.Error;
+import br.com.evoluwill.chd.admin.domain.validation.StringFieldValidator;
 import br.com.evoluwill.chd.admin.domain.validation.ValidationHandler;
 import br.com.evoluwill.chd.admin.domain.validation.Validator;
 
@@ -22,20 +22,12 @@ public class WorshipDepartmentValidator extends Validator {
     }
 
     private void checkNameConstraints() {
-        String name = this.worshipDepartment.getName();
-        if (name == null) {
-            this.validationHandler().append(new Error("'name' should not be null"));
-            return;
-        }
+        final var name = this.worshipDepartment.getName();
+        final var handler = this.validationHandler();
 
-        if (name.isBlank()) {
-            this.validationHandler().append(new Error("'name' should not be empty"));
-            return;
-        }
-
-        final int length = name.trim().length();
-        if (length > NAME_MAX_LENGTH || length < NAME_MIN_LENGTH) {
-            this.validationHandler().append(new Error("'name' must be between 3 and 50 characters"));
+        if (StringFieldValidator.validateNotNullOrEmpty(handler, "name", name)) {
+            StringFieldValidator.validateTrimmedLengthBetween(
+                    handler, "name", name, NAME_MIN_LENGTH, NAME_MAX_LENGTH);
         }
     }
 }

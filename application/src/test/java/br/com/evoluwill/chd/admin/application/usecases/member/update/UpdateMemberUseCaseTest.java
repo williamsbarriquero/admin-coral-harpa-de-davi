@@ -13,12 +13,15 @@ import java.util.Objects;
 import java.util.Optional;
 
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 
 import br.com.evoluwill.chd.admin.application.usecases.UseCaseTest;
+import br.com.evoluwill.chd.admin.domain.fixture.TestIdsFixture;
+import br.com.evoluwill.chd.admin.domain.fixture.MemberFixture;
 import br.com.evoluwill.chd.admin.domain.exceptions.NotFoundException;
 import br.com.evoluwill.chd.admin.domain.exceptions.NotificationException;
 import br.com.evoluwill.chd.admin.domain.member.Member;
@@ -27,13 +30,11 @@ import br.com.evoluwill.chd.admin.domain.member.MemberID;
 import br.com.evoluwill.chd.admin.domain.member.MemberType;
 import br.com.evoluwill.chd.admin.domain.worshipdepartment.WorshipDepartmentGateway;
 import br.com.evoluwill.chd.admin.domain.worshipdepartment.WorshipDepartmentID;
+import br.com.evoluwill.chd.admin.domain.fixture.ValidationFixture;
+import br.com.evoluwill.chd.admin.domain.fixture.TestMessagesFixture;
 
 class UpdateMemberUseCaseTest extends UseCaseTest {
 
-    private static final String VALID_NAME = "John Doe";
-    private static final String VALID_PHONE = "11999999999";
-    private static final LocalDate VALID_BIRTH_DATE = LocalDate.of(1990, 1, 1);
-    private static final MemberType VALID_MEMBER_TYPE = MemberType.COMPONENT;
 
     @InjectMocks
     private DefaultUpdateMemberUseCase useCase;
@@ -50,13 +51,14 @@ class UpdateMemberUseCaseTest extends UseCaseTest {
     }
 
     @Test
-    void givenAValidCommand_whenCallsUpdateMember_shouldReturnMemberId() {
-        final var aMember = Member.newMember(VALID_NAME, VALID_PHONE, VALID_BIRTH_DATE, true, VALID_MEMBER_TYPE);
+    @DisplayName("Given a valid command, when calls update member, should return member id")
+    void testGivenAValidCommandWhenCallsUpdateMemberShouldReturnMemberId() {
+        final var aMember = MemberFixture.newDefaultMember();
 
         final var expectedId = aMember.getId();
-        final var expectedName = "Jane Doe";
-        final var expectedPhone = "11888888888";
-        final var expectedBirthDate = LocalDate.of(1985, 5, 20);
+        final var expectedName = MemberFixture.ALT_NAME;
+        final var expectedPhone = MemberFixture.ALT_PHONE;
+        final var expectedBirthDate = MemberFixture.ALT_BIRTH_DATE;
         final var expectedIsActive = true;
         final var expectedMemberType = MemberType.LEADER;
         final var expectedWorshipDepartments = List.<WorshipDepartmentID>of();
@@ -96,18 +98,19 @@ class UpdateMemberUseCaseTest extends UseCaseTest {
     }
 
     @Test
-    void givenAValidCommandWithWorshipDepartments_whenCallsUpdateMember_shouldReturnMemberId() {
-        final var aMember = Member.newMember(VALID_NAME, VALID_PHONE, VALID_BIRTH_DATE, true, VALID_MEMBER_TYPE);
+    @DisplayName("Given a valid command with worship departments, when calls update member, should return member id")
+    void testGivenAValidCommandWithWorshipDepartmentsWhenCallsUpdateMemberShouldReturnMemberId() {
+        final var aMember = MemberFixture.newDefaultMember();
 
         final var expectedId = aMember.getId();
-        final var expectedName = "Jane Doe";
-        final var expectedPhone = VALID_PHONE;
-        final var expectedBirthDate = VALID_BIRTH_DATE;
+        final var expectedName = MemberFixture.ALT_NAME;
+        final var expectedPhone = MemberFixture.PHONE;
+        final var expectedBirthDate = MemberFixture.BIRTH_DATE;
         final var expectedIsActive = true;
-        final var expectedMemberType = VALID_MEMBER_TYPE;
+        final var expectedMemberType = MemberFixture.DEFAULT_TYPE;
         final var expectedWorshipDepartments = List.of(
-                WorshipDepartmentID.from("123"),
-                WorshipDepartmentID.from("456"));
+                TestIdsFixture.worshipDepartmentId(),
+                TestIdsFixture.worshipDepartmentId(TestIdsFixture.SECOND_ID));
 
         final var aCommand = UpdateMemberCommand.with(
                 expectedId.getValue(),
@@ -138,20 +141,21 @@ class UpdateMemberUseCaseTest extends UseCaseTest {
     }
 
     @Test
-    void givenAValidCommandWithInactiveMember_whenCallsUpdateMember_shouldReturnMemberId() {
-        final var aMember = Member.newMember(VALID_NAME, VALID_PHONE, VALID_BIRTH_DATE, true, VALID_MEMBER_TYPE);
+    @DisplayName("Given a valid command with inactive member, when calls update member, should return member id")
+    void testGivenAValidCommandWithInactiveMemberWhenCallsUpdateMemberShouldReturnMemberId() {
+        final var aMember = MemberFixture.newDefaultMember();
 
         final var expectedId = aMember.getId();
-        final var expectedName = "Jane Doe";
+        final var expectedName = MemberFixture.ALT_NAME;
         final var expectedIsActive = false;
 
         final var aCommand = UpdateMemberCommand.with(
                 expectedId.getValue(),
                 expectedName,
                 expectedIsActive,
-                VALID_PHONE,
-                VALID_BIRTH_DATE,
-                VALID_MEMBER_TYPE,
+                MemberFixture.PHONE,
+                MemberFixture.BIRTH_DATE,
+                MemberFixture.DEFAULT_TYPE,
                 List.of());
 
         when(memberGateway.findById(any()))
@@ -174,20 +178,21 @@ class UpdateMemberUseCaseTest extends UseCaseTest {
     }
 
     @Test
-    void givenAnInvalidName_whenCallsUpdateMember_shouldReturnNotificationException() {
-        final var aMember = Member.newMember(VALID_NAME, VALID_PHONE, VALID_BIRTH_DATE, true, VALID_MEMBER_TYPE);
+    @DisplayName("Given an invalid name, when calls update member, should return notification exception")
+    void testGivenAnInvalidNameWhenCallsUpdateMemberShouldReturnNotificationException() {
+        final var aMember = MemberFixture.newDefaultMember();
 
         final var expectedId = aMember.getId();
         final var expectedErrorCount = 1;
-        final var expectedErrorMessage = "'name' should not be null";
+        final var expectedErrorMessage = ValidationFixture.NAME_NULL;
 
         final var aCommand = UpdateMemberCommand.with(
                 expectedId.getValue(),
                 null,
                 true,
-                VALID_PHONE,
-                VALID_BIRTH_DATE,
-                VALID_MEMBER_TYPE,
+                MemberFixture.PHONE,
+                MemberFixture.BIRTH_DATE,
+                MemberFixture.DEFAULT_TYPE,
                 List.of());
 
         when(memberGateway.findById(any()))
@@ -206,26 +211,27 @@ class UpdateMemberUseCaseTest extends UseCaseTest {
     }
 
     @Test
-    void givenAnInvalidName_whenCallsUpdateMemberAndSomeWorshipDepartmentsDoNotExist_shouldReturnNotificationException() {
-        final var louvor = WorshipDepartmentID.from("123");
-        final var infantil = WorshipDepartmentID.from("456");
+    @DisplayName("Given an invalid name, when calls update member and some worship departments do not exist, should return notification exception")
+    void testGivenAnInvalidNameWhenCallsUpdateMemberAndSomeWorshipDepartmentsDoNotExistShouldReturnNotificationException() {
+        final var louvor = TestIdsFixture.worshipDepartmentId();
+        final var infantil = TestIdsFixture.worshipDepartmentId(TestIdsFixture.SECOND_ID);
         final var jovens = WorshipDepartmentID.from("789");
 
-        final var aMember = Member.newMember(VALID_NAME, VALID_PHONE, VALID_BIRTH_DATE, true, VALID_MEMBER_TYPE);
+        final var aMember = MemberFixture.newDefaultMember();
 
         final var expectedId = aMember.getId();
         final var expectedWorshipDepartments = List.of(louvor, infantil, jovens);
         final var expectedErrorCount = 2;
         final var expectedErrorMessageOne = "Some worship departments could not be found: 456, 789";
-        final var expectedErrorMessageTwo = "'name' should not be null";
+        final var expectedErrorMessageTwo = ValidationFixture.NAME_NULL;
 
         final var aCommand = UpdateMemberCommand.with(
                 expectedId.getValue(),
                 null,
                 true,
-                VALID_PHONE,
-                VALID_BIRTH_DATE,
-                VALID_MEMBER_TYPE,
+                MemberFixture.PHONE,
+                MemberFixture.BIRTH_DATE,
+                MemberFixture.DEFAULT_TYPE,
                 asString(expectedWorshipDepartments));
 
         when(memberGateway.findById(any()))
@@ -247,17 +253,18 @@ class UpdateMemberUseCaseTest extends UseCaseTest {
     }
 
     @Test
-    void givenACommandWithInvalidId_whenCallsUpdateMember_shouldReturnNotFound() {
-        final var expectedId = MemberID.from("123");
-        final var expectedErrorMessage = "Member with ID 123 was not found";
+    @DisplayName("Given a command with invalid id, when calls update member, should return not found")
+    void testGivenACommandWithInvalidIdWhenCallsUpdateMemberShouldReturnNotFound() {
+        final var expectedId = TestIdsFixture.memberId();
+        final var expectedErrorMessage = TestMessagesFixture.memberNotFoundMessage();
 
         final var aCommand = UpdateMemberCommand.with(
                 expectedId.getValue(),
-                VALID_NAME,
+                MemberFixture.NAME,
                 true,
-                VALID_PHONE,
-                VALID_BIRTH_DATE,
-                VALID_MEMBER_TYPE,
+                MemberFixture.PHONE,
+                MemberFixture.BIRTH_DATE,
+                MemberFixture.DEFAULT_TYPE,
                 List.of());
 
         when(memberGateway.findById(eq(expectedId)))
@@ -275,8 +282,9 @@ class UpdateMemberUseCaseTest extends UseCaseTest {
     }
 
     @Test
-    void givenAnInvalidNullPhone_whenCallsUpdateMember_shouldReturnNotificationException() {
-        final var aMember = Member.newMember(VALID_NAME, VALID_PHONE, VALID_BIRTH_DATE, true, VALID_MEMBER_TYPE);
+    @DisplayName("Given an invalid null phone, when calls update member, should return notification exception")
+    void testGivenAnInvalidNullPhoneWhenCallsUpdateMemberShouldReturnNotificationException() {
+        final var aMember = MemberFixture.newDefaultMember();
 
         final var expectedId = aMember.getId();
         final var expectedErrorCount = 1;
@@ -284,11 +292,11 @@ class UpdateMemberUseCaseTest extends UseCaseTest {
 
         final var aCommand = UpdateMemberCommand.with(
                 expectedId.getValue(),
-                VALID_NAME,
+                MemberFixture.NAME,
                 true,
                 null,
-                VALID_BIRTH_DATE,
-                VALID_MEMBER_TYPE,
+                MemberFixture.BIRTH_DATE,
+                MemberFixture.DEFAULT_TYPE,
                 List.of());
 
         when(memberGateway.findById(any()))
@@ -306,8 +314,9 @@ class UpdateMemberUseCaseTest extends UseCaseTest {
     }
 
     @Test
-    void givenAnInvalidFutureBirthDate_whenCallsUpdateMember_shouldReturnNotificationException() {
-        final var aMember = Member.newMember(VALID_NAME, VALID_PHONE, VALID_BIRTH_DATE, true, VALID_MEMBER_TYPE);
+    @DisplayName("Given an invalid future birth date, when calls update member, should return notification exception")
+    void testGivenAnInvalidFutureBirthDateWhenCallsUpdateMemberShouldReturnNotificationException() {
+        final var aMember = MemberFixture.newDefaultMember();
 
         final var expectedId = aMember.getId();
         final var expectedErrorCount = 1;
@@ -315,11 +324,11 @@ class UpdateMemberUseCaseTest extends UseCaseTest {
 
         final var aCommand = UpdateMemberCommand.with(
                 expectedId.getValue(),
-                VALID_NAME,
+                MemberFixture.NAME,
                 true,
-                VALID_PHONE,
+                MemberFixture.PHONE,
                 LocalDate.now().plusDays(1),
-                VALID_MEMBER_TYPE,
+                MemberFixture.DEFAULT_TYPE,
                 List.of());
 
         when(memberGateway.findById(any()))

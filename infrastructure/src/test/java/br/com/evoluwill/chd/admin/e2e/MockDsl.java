@@ -15,9 +15,13 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import br.com.evoluwill.chd.admin.domain.Identifier;
+import br.com.evoluwill.chd.admin.domain.fixture.MemberFixture;
+import br.com.evoluwill.chd.admin.domain.fixture.WorshipDepartmentFixture;
+import br.com.evoluwill.chd.admin.domain.fixture.WorshipServiceFixture;
 import br.com.evoluwill.chd.admin.domain.member.MemberID;
 import br.com.evoluwill.chd.admin.domain.member.MemberType;
 import br.com.evoluwill.chd.admin.domain.worshipdepartment.WorshipDepartmentID;
+import br.com.evoluwill.chd.admin.domain.worshipservice.WorshipServiceID;
 import br.com.evoluwill.chd.admin.infrastructure.config.json.Json;
 import br.com.evoluwill.chd.admin.infrastructure.member.models.CreateMemberRequest;
 import br.com.evoluwill.chd.admin.infrastructure.member.models.MemberResponse;
@@ -25,6 +29,10 @@ import br.com.evoluwill.chd.admin.infrastructure.member.models.UpdateMemberReque
 import br.com.evoluwill.chd.admin.infrastructure.worshipdepartment.models.CreateWorshipDepartmentRequest;
 import br.com.evoluwill.chd.admin.infrastructure.worshipdepartment.models.UpdateWorshipDepartmentRequest;
 import br.com.evoluwill.chd.admin.infrastructure.worshipdepartment.models.WorshipDepartmentResponse;
+import br.com.evoluwill.chd.admin.infrastructure.worshipservice.models.CreateWorshipServiceRequest;
+import br.com.evoluwill.chd.admin.infrastructure.worshipservice.models.UpdateWorshipServiceRequest;
+import br.com.evoluwill.chd.admin.infrastructure.worshipservice.models.WorshipServiceResponse;
+import br.com.evoluwill.chd.admin.infrastructure.fixture.ApiPathsFixture;
 
 public interface MockDsl {
 
@@ -34,17 +42,31 @@ public interface MockDsl {
      * Category
      */
     default ResultActions deleteAWorshipDepartment(final WorshipDepartmentID anId) throws Exception {
-        return this.delete("/worship-departments/", anId);
+        return this.delete(ApiPathsFixture.WORSHIP_DEPARTMENTS + "/", anId);
+    }
+
+    default WorshipDepartmentID givenAWorshipDepartment() throws Exception {
+        return givenAWorshipDepartment(WorshipDepartmentFixture.NAME, WorshipDepartmentFixture.DEFAULT_IS_ACTIVE);
     }
 
     default WorshipDepartmentID givenAWorshipDepartment(final String aName, final boolean isActive) throws Exception {
         final var aRequestBody = new CreateWorshipDepartmentRequest(aName, isActive);
-        final var actualId = this.given("/worship-departments", aRequestBody);
+        final var actualId = this.given(ApiPathsFixture.WORSHIP_DEPARTMENTS, aRequestBody);
         return WorshipDepartmentID.from(actualId);
     }
 
+    default MemberID givenAMember() throws Exception {
+        return givenAMember(
+                MemberFixture.NAME,
+                MemberFixture.PHONE,
+                MemberFixture.BIRTH_DATE,
+                MemberFixture.DEFAULT_IS_ACTIVE,
+                MemberFixture.DEFAULT_TYPE,
+                List.of());
+    }
+
     default ResultActions listAllWorshipDepartments() throws Exception {
-        final var aRequest = get("/worship-departments")
+        final var aRequest = get(ApiPathsFixture.WORSHIP_DEPARTMENTS)
                 .accept(MediaType.APPLICATION_JSON)
                 .contentType(MediaType.APPLICATION_JSON);
 
@@ -52,20 +74,20 @@ public interface MockDsl {
     }
 
     default WorshipDepartmentResponse retrieveAWorshipDepartment(final WorshipDepartmentID anId) throws Exception {
-        return this.retrieve("/worship-departments/", anId, WorshipDepartmentResponse.class);
+        return this.retrieve(ApiPathsFixture.WORSHIP_DEPARTMENTS + "/", anId, WorshipDepartmentResponse.class);
     }
 
     default ResultActions updateAWorshipDepartment(final WorshipDepartmentID anId,
             final UpdateWorshipDepartmentRequest aRequest)
             throws Exception {
-        return this.update("/worship-departments/", anId, aRequest);
+        return this.update(ApiPathsFixture.WORSHIP_DEPARTMENTS + "/", anId, aRequest);
     }
 
     /**
      * Member
      */
     default ResultActions deleteAMember(final MemberID anId) throws Exception {
-        return this.delete("/members/", anId);
+        return this.delete(ApiPathsFixture.MEMBERS + "/", anId);
     }
 
     default MemberID givenAMember(
@@ -77,12 +99,12 @@ public interface MockDsl {
             final List<WorshipDepartmentID> worshipDepartments) throws Exception {
         final var aRequestBody = new CreateMemberRequest(aName, aPhone, aBirthDate, isActive, aMemberType,
                 mapTo(worshipDepartments, WorshipDepartmentID::getValue));
-        final var actualId = this.given("/members", aRequestBody);
+        final var actualId = this.given(ApiPathsFixture.MEMBERS, aRequestBody);
         return MemberID.from(actualId);
     }
 
     default ResultActions listMembers(final int page, final int perPage) throws Exception {
-        return this.list("/members", page, perPage, "", "", "");
+        return this.list(ApiPathsFixture.MEMBERS, page, perPage, "", "", "");
     }
 
     default ResultActions listMembers(final int page, final int perPage, final String search) throws Exception {
@@ -91,15 +113,62 @@ public interface MockDsl {
 
     default ResultActions listMembers(final int page, final int perPage, final String search, final String sort,
             final String direction) throws Exception {
-        return this.list("/members", page, perPage, search, sort, direction);
+        return this.list(ApiPathsFixture.MEMBERS, page, perPage, search, sort, direction);
     }
 
     default MemberResponse retrieveAMember(final MemberID anId) throws Exception {
-        return this.retrieve("/members/", anId, MemberResponse.class);
+        return this.retrieve(ApiPathsFixture.MEMBERS + "/", anId, MemberResponse.class);
     }
 
     default ResultActions updateAMember(final MemberID anId, final UpdateMemberRequest aRequest) throws Exception {
-        return this.update("/members/", anId, aRequest);
+        return this.update(ApiPathsFixture.MEMBERS + "/", anId, aRequest);
+    }
+
+    /**
+     * WorshipService
+     */
+    default ResultActions deleteAWorshipService(final WorshipServiceID anId) throws Exception {
+        return this.delete(ApiPathsFixture.WORSHIP_SERVICES + "/", anId);
+    }
+
+    default WorshipServiceID givenAWorshipService() throws Exception {
+        return givenAWorshipService(WorshipServiceFixture.DESCRIPTION, WorshipServiceFixture.DEFAULT_IS_ACTIVE);
+    }
+
+    default WorshipServiceID givenAWorshipService(final String aDescription, final boolean isActive) throws Exception {
+        final var aRequestBody = new CreateWorshipServiceRequest(aDescription, isActive);
+        final var actualId = this.given(ApiPathsFixture.WORSHIP_SERVICES, aRequestBody);
+        return WorshipServiceID.from(actualId);
+    }
+
+    default ResultActions listWorshipServices(final int page, final int perPage) throws Exception {
+        return this.list(ApiPathsFixture.WORSHIP_SERVICES, page, perPage, "", "description", "asc");
+    }
+
+    default ResultActions listWorshipServices(
+            final int page,
+            final int perPage,
+            final String search) throws Exception {
+        return this.list(ApiPathsFixture.WORSHIP_SERVICES, page, perPage, search, "description", "asc");
+    }
+
+    default ResultActions listWorshipServices(
+            final int page,
+            final int perPage,
+            final String search,
+            final String sort,
+            final String direction) throws Exception {
+        return this.list(ApiPathsFixture.WORSHIP_SERVICES, page, perPage, search, sort, direction);
+    }
+
+    default WorshipServiceResponse retrieveAWorshipService(final WorshipServiceID anId) throws Exception {
+        return this.retrieve(ApiPathsFixture.WORSHIP_SERVICES + "/", anId, WorshipServiceResponse.class);
+    }
+
+    default ResultActions updateAWorshipService(
+            final WorshipServiceID anId,
+            final UpdateWorshipServiceRequest aRequest) throws Exception {
+        return this.update(ApiPathsFixture.WORSHIP_SERVICES + "/", anId, aRequest);
     }
 
     default <A, D> List<D> mapTo(final List<A> actual, final Function<A, D> mapper) {

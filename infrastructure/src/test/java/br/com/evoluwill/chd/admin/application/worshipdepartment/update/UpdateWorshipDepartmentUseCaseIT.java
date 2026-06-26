@@ -1,6 +1,7 @@
 package br.com.evoluwill.chd.admin.application.worshipdepartment.update;
 
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -15,6 +16,8 @@ import br.com.evoluwill.chd.admin.domain.exceptions.NotificationException;
 import br.com.evoluwill.chd.admin.domain.worshipdepartment.WorshipDepartment;
 import br.com.evoluwill.chd.admin.domain.worshipdepartment.WorshipDepartmentGateway;
 import br.com.evoluwill.chd.admin.infrastructure.worshipdepartment.persistence.WorshipDepartmentRepository;
+import br.com.evoluwill.chd.admin.domain.fixture.WorshipDepartmentFixture;
+import br.com.evoluwill.chd.admin.domain.fixture.ValidationFixture;
 
 @IntegrationTest
 class UpdateWorshipDepartmentUseCaseIT {
@@ -29,12 +32,13 @@ class UpdateWorshipDepartmentUseCaseIT {
     private WorshipDepartmentRepository worshipDepartmentRepository;
 
     @Test
-    void givenAValidCommand_whenCallsUpdateWorshipDepartment_shouldReturnWorshipDepartmentId() {
+    @DisplayName("Given a valid command, when calls update worship department, should return worship department id")
+    void testGivenAValidCommandWhenCallsUpdateWorshipDepartmentShouldReturnWorshipDepartmentId() {
         final var aWorshipDepartment = worshipDepartmentGateway
                 .create(WorshipDepartment.newWorshipDepartment("Cor", true));
 
         final var expectedId = aWorshipDepartment.getId();
-        final var expectedName = "Coral";
+        final var expectedName = WorshipDepartmentFixture.NAME;
         final var expectedIsActive = true;
 
         final var aCommand = UpdateWorshipDepartmentCommand.with(
@@ -58,12 +62,13 @@ class UpdateWorshipDepartmentUseCaseIT {
     }
 
     @Test
-    void givenAValidCommandWithInactiveWorshipDepartment_whenCallsUpdateWorshipDepartment_shouldReturnWorshipDepartmentId() {
+    @DisplayName("Given a valid command with inactive worship department, when calls update worship department, should return worship department id")
+    void testGivenAValidCommandWithInactiveWorshipDepartmentWhenCallsUpdateWorshipDepartmentShouldReturnWorshipDepartmentId() {
         final var aWorshipDepartment = worshipDepartmentGateway
-                .create(WorshipDepartment.newWorshipDepartment("Coral", true));
+                .create(WorshipDepartment.newWorshipDepartment(WorshipDepartmentFixture.NAME, true));
 
         final var expectedId = aWorshipDepartment.getId();
-        final var expectedName = "Coral";
+        final var expectedName = WorshipDepartmentFixture.NAME;
         final var expectedIsActive = false;
 
         final var aCommand = UpdateWorshipDepartmentCommand.with(
@@ -90,16 +95,17 @@ class UpdateWorshipDepartmentUseCaseIT {
     }
 
     @Test
-    void givenAnInvalidName_whenCallsUpdateWorshipDepartment_shouldReturnNotificationException() {
+    @DisplayName("Given an invalid name, when calls update worship department, should return notification exception")
+    void testGivenAnInvalidNameWhenCallsUpdateWorshipDepartmentShouldReturnNotificationException() {
         final var aWorshipDepartment = worshipDepartmentGateway
-                .create(WorshipDepartment.newWorshipDepartment("Coral", true));
+                .create(WorshipDepartment.newWorshipDepartment(WorshipDepartmentFixture.NAME, true));
 
         final var expectedId = aWorshipDepartment.getId();
         final String expectedName = null;
         final var expectedIsActive = true;
 
         final var expectedErrorCount = 1;
-        final var expectedErrorMessage = "'name' should not be null";
+        final var expectedErrorMessage = ValidationFixture.NAME_NULL;
 
         final var aCommand = UpdateWorshipDepartmentCommand.with(
                 expectedId.getValue(),
@@ -118,16 +124,17 @@ class UpdateWorshipDepartmentUseCaseIT {
     }
 
     @Test
-    void givenAnInvalidEmptyName_whenCallsUpdateWorshipDepartment_shouldReturnNotificationException() {
+    @DisplayName("Given an invalid empty name, when calls update worship department, should return notification exception")
+    void testGivenAnInvalidEmptyNameWhenCallsUpdateWorshipDepartmentShouldReturnNotificationException() {
         final var aWorshipDepartment = worshipDepartmentGateway
-                .create(WorshipDepartment.newWorshipDepartment("Coral", true));
+                .create(WorshipDepartment.newWorshipDepartment(WorshipDepartmentFixture.NAME, true));
 
         final var expectedId = aWorshipDepartment.getId();
         final var expectedName = " ";
         final var expectedIsActive = true;
 
         final var expectedErrorCount = 1;
-        final var expectedErrorMessage = "'name' should not be empty";
+        final var expectedErrorMessage = ValidationFixture.NAME_EMPTY;
 
         final var aCommand = UpdateWorshipDepartmentCommand.with(
                 expectedId.getValue(),
@@ -146,9 +153,10 @@ class UpdateWorshipDepartmentUseCaseIT {
     }
 
     @Test
-    void givenAnInvalidNameLongerThanMaximum_whenCallsUpdateWorshipDepartment_shouldReturnNotificationException() {
+    @DisplayName("Given an invalid name longer than maximum, when calls update worship department, should return notification exception")
+    void testGivenAnInvalidNameLongerThanMaximumWhenCallsUpdateWorshipDepartmentShouldReturnNotificationException() {
         final var aWorshipDepartment = worshipDepartmentGateway
-                .create(WorshipDepartment.newWorshipDepartment("Coral", true));
+                .create(WorshipDepartment.newWorshipDepartment(WorshipDepartmentFixture.NAME, true));
 
         final var expectedId = aWorshipDepartment.getId();
         final var expectedName = "a".repeat(51);

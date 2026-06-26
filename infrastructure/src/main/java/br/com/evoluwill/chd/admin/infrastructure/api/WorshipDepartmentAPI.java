@@ -18,9 +18,10 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import br.com.evoluwill.chd.admin.application.usecases.worshipdepartment.create.CreateWorshipDepartmentOutput;
+import br.com.evoluwill.chd.admin.application.usecases.worshipdepartment.update.UpdateWorshipDepartmentOutput;
 import br.com.evoluwill.chd.admin.infrastructure.worshipdepartment.models.CreateWorshipDepartmentRequest;
 import br.com.evoluwill.chd.admin.infrastructure.worshipdepartment.models.UpdateWorshipDepartmentRequest;
-import br.com.evoluwill.chd.admin.infrastructure.worshipdepartment.models.WorshipDepartmentListResponse;
 import br.com.evoluwill.chd.admin.infrastructure.worshipdepartment.models.WorshipDepartmentResponse;
 
 @RequestMapping(value = "worship-departments")
@@ -33,14 +34,14 @@ public interface WorshipDepartmentAPI {
             @ApiResponse(responseCode = "201", description = "Created successfully"),
             @ApiResponse(responseCode = "422", description = "A validation error was thrown"),
             @ApiResponse(responseCode = "500", description = "An internal server error was thrown"), })
-    ResponseEntity<?> create(@RequestBody CreateWorshipDepartmentRequest input);
+    ResponseEntity<CreateWorshipDepartmentOutput> create(@RequestBody CreateWorshipDepartmentRequest input);
 
     @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(summary = "List all worship departments")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Listed successfully"),
             @ApiResponse(responseCode = "500", description = "An internal server error was thrown"), })
-    List<WorshipDepartmentListResponse> list();
+    List<WorshipDepartmentResponse> list();
 
     @GetMapping(value = "{id}", produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(summary = "Get a worship department by it's identifier")
@@ -56,7 +57,9 @@ public interface WorshipDepartmentAPI {
             @ApiResponse(responseCode = "200", description = "Worship department updated successfully"),
             @ApiResponse(responseCode = "404", description = "Worship department was not found"),
             @ApiResponse(responseCode = "500", description = "An internal server error was thrown"), })
-    ResponseEntity<?> updateById(@PathVariable(name = "id") String id, @RequestBody UpdateWorshipDepartmentRequest input);
+    ResponseEntity<UpdateWorshipDepartmentOutput> updateById(
+            @PathVariable(name = "id") String id,
+            @RequestBody UpdateWorshipDepartmentRequest input);
 
     @DeleteMapping(value = "{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)

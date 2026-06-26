@@ -3,12 +3,14 @@ package br.com.evoluwill.chd.admin.infrastructure.worshipdepartment.persistence;
 import org.hibernate.PropertyValueException;
 import org.hibernate.exception.ConstraintViolationException;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 
 import br.com.evoluwill.chd.admin.PostgreSQLGatewayTest;
 import br.com.evoluwill.chd.admin.domain.worshipdepartment.WorshipDepartment;
+import br.com.evoluwill.chd.admin.domain.fixture.WorshipDepartmentFixture;
 
 @PostgreSQLGatewayTest
 class WorshipDepartmentRepositoryTest {
@@ -17,11 +19,12 @@ class WorshipDepartmentRepositoryTest {
     private WorshipDepartmentRepository worshipDepartmentRepository;
 
     @Test
-    void givenAnInvalidNullName_whenCallsSave_shouldReturnError() {
+    @DisplayName("Given an invalid null name, when calls save, should return error")
+    void testGivenAnInvalidNullNameWhenCallsSaveShouldReturnError() {
         final var expectedPropertyName = "name";
         final var expectedMessage = "not-null property references a null or transient value : br.com.evoluwill.chd.admin.infrastructure.worshipdepartment.persistence.WorshipDepartmentJpaEntity.name";
 
-        final var worshipDepartment = WorshipDepartment.newWorshipDepartment("Coral", true);
+        final var worshipDepartment = WorshipDepartment.newWorshipDepartment(WorshipDepartmentFixture.NAME, true);
 
         final var anEntity = WorshipDepartmentJpaEntity.from(worshipDepartment);
         anEntity.setName(null);
@@ -33,11 +36,12 @@ class WorshipDepartmentRepositoryTest {
     }
 
     @Test
-    void givenAnInvalidNullCreatedAt_whenCallsSave_shouldReturnError() {
+    @DisplayName("Given an invalid null created at, when calls save, should return error")
+    void testGivenAnInvalidNullCreatedAtWhenCallsSaveShouldReturnError() {
         final var expectedPropertyName = "createdAt";
         final var expectedMessage = "not-null property references a null or transient value : br.com.evoluwill.chd.admin.infrastructure.worshipdepartment.persistence.WorshipDepartmentJpaEntity.createdAt";
 
-        final var worshipDepartment = WorshipDepartment.newWorshipDepartment("Coral", true);
+        final var worshipDepartment = WorshipDepartment.newWorshipDepartment(WorshipDepartmentFixture.NAME, true);
 
         final var anEntity = WorshipDepartmentJpaEntity.from(worshipDepartment);
         anEntity.setCreatedAt(null);
@@ -49,11 +53,12 @@ class WorshipDepartmentRepositoryTest {
     }
 
     @Test
-    void givenAnInvalidNullUpdatedAt_whenCallsSave_shouldReturnError() {
+    @DisplayName("Given an invalid null updated at, when calls save, should return error")
+    void testGivenAnInvalidNullUpdatedAtWhenCallsSaveShouldReturnError() {
         final var expectedPropertyName = "updatedAt";
         final var expectedMessage = "not-null property references a null or transient value : br.com.evoluwill.chd.admin.infrastructure.worshipdepartment.persistence.WorshipDepartmentJpaEntity.updatedAt";
 
-        final var worshipDepartment = WorshipDepartment.newWorshipDepartment("Coral", true);
+        final var worshipDepartment = WorshipDepartment.newWorshipDepartment(WorshipDepartmentFixture.NAME, true);
 
         final var anEntity = WorshipDepartmentJpaEntity.from(worshipDepartment);
         anEntity.setUpdatedAt(null);

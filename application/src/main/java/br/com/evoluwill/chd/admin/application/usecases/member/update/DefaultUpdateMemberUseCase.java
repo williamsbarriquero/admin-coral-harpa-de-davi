@@ -3,11 +3,8 @@ package br.com.evoluwill.chd.admin.application.usecases.member.update;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
-import br.com.evoluwill.chd.admin.domain.Identifier;
-import br.com.evoluwill.chd.admin.domain.exceptions.DomainException;
 import br.com.evoluwill.chd.admin.domain.exceptions.NotFoundException;
 import br.com.evoluwill.chd.admin.domain.exceptions.NotificationException;
 import br.com.evoluwill.chd.admin.domain.member.Member;
@@ -42,7 +39,7 @@ public class DefaultUpdateMemberUseCase extends UpdateMemberUseCase {
         final var worshipDepartments = toWorshipDepartmentID(command.worshipDepartments());
 
         final var member = this.memberGateway.findById(id)
-                .orElseThrow(notFound(id));
+                .orElseThrow(NotFoundException.supplier(Member.class, id));
 
         final var notification = Notification.create();
         notification.append(validateWorshipDepartments(worshipDepartments));
@@ -77,10 +74,6 @@ public class DefaultUpdateMemberUseCase extends UpdateMemberUseCase {
         }
 
         return notification;
-    }
-
-    private Supplier<DomainException> notFound(final Identifier identifier) {
-        return () -> NotFoundException.with(Member.class, identifier);
     }
 
     private List<WorshipDepartmentID> toWorshipDepartmentID(final List<String> worshipDepartments) {

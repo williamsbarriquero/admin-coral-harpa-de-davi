@@ -3,6 +3,7 @@ package br.com.evoluwill.chd.admin.domain.exceptions;
 import java.io.Serial;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Supplier;
 
 import br.com.evoluwill.chd.admin.domain.AggregateRoot;
 import br.com.evoluwill.chd.admin.domain.Identifier;
@@ -21,6 +22,11 @@ public class NotFoundException extends DomainException {
         final var anError = "%s with ID %s was not found".formatted(anAggregate.getSimpleName(), id.getValue());
 
         return new NotFoundException(anError, Collections.emptyList());
+    }
+
+    public static Supplier<NotFoundException> supplier(
+            final Class<? extends AggregateRoot<?>> aggregate, final Identifier id) {
+        return () -> with(aggregate, id);
     }
 
     public static NotFoundException with(final Error error) {

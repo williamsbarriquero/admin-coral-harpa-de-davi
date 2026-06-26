@@ -4,6 +4,7 @@ import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasSize;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
@@ -20,6 +21,10 @@ import br.com.evoluwill.chd.admin.domain.worshipdepartment.WorshipDepartmentID;
 import br.com.evoluwill.chd.admin.e2e.MockDsl;
 import br.com.evoluwill.chd.admin.infrastructure.worshipdepartment.models.UpdateWorshipDepartmentRequest;
 import br.com.evoluwill.chd.admin.infrastructure.worshipdepartment.persistence.WorshipDepartmentRepository;
+import br.com.evoluwill.chd.admin.domain.fixture.WorshipDepartmentFixture;
+import br.com.evoluwill.chd.admin.domain.fixture.TestIdsFixture;
+import br.com.evoluwill.chd.admin.domain.fixture.TestMessagesFixture;
+import br.com.evoluwill.chd.admin.infrastructure.fixture.ApiPathsFixture;
 
 @E2ETest
 class WorshipDepartmentE2ETest implements MockDsl {
@@ -41,11 +46,12 @@ class WorshipDepartmentE2ETest implements MockDsl {
     }
 
     @Test
-    void asACatalogAdminIShouldBeAbleToCreateANewWorshipDepartmentWithValidValues() throws Exception {
+    @DisplayName("As a catalog admin I should be able to create a new worship department with valid values")
+    void testAsACatalogAdminIShouldBeAbleToCreateANewWorshipDepartmentWithValidValues() throws Exception {
         Assertions.assertTrue(E2EPostgreSQLExtension.isRunning());
         Assertions.assertEquals(0, worshipDepartmentRepository.count());
 
-        final var expectedName = "Coral";
+        final var expectedName = WorshipDepartmentFixture.NAME;
         final var expectedIsActive = true;
 
         final var actualId = givenAWorshipDepartment(expectedName, expectedIsActive);
@@ -60,26 +66,28 @@ class WorshipDepartmentE2ETest implements MockDsl {
     }
 
     @Test
-    void asACatalogAdminIShouldBeAbleToListAllWorshipDepartments() throws Exception {
+    @DisplayName("As a catalog admin I should be able to list all worship departments")
+    void testAsACatalogAdminIShouldBeAbleToListAllWorshipDepartments() throws Exception {
         Assertions.assertTrue(E2EPostgreSQLExtension.isRunning());
         Assertions.assertEquals(0, worshipDepartmentRepository.count());
 
-        givenAWorshipDepartment("Coral", true);
-        givenAWorshipDepartment("Louvor", true);
+        givenAWorshipDepartment(WorshipDepartmentFixture.NAME, true);
+        givenAWorshipDepartment(WorshipDepartmentFixture.NAME_LOUVOR, true);
         givenAWorshipDepartment("Jovens", true);
 
         listAllWorshipDepartments()
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(3)))
-                .andExpect(jsonPath("$[*].name", containsInAnyOrder("Coral", "Louvor", "Jovens")));
+                .andExpect(jsonPath("$[*].name", containsInAnyOrder(WorshipDepartmentFixture.NAME, WorshipDepartmentFixture.NAME_LOUVOR, "Jovens")));
     }
 
     @Test
-    void asACatalogAdminIShouldBeAbleToGetAWorshipDepartmentByItsIdentifier() throws Exception {
+    @DisplayName("As a catalog admin I should be able to get a worship department by its identifier")
+    void testAsACatalogAdminIShouldBeAbleToGetAWorshipDepartmentByItsIdentifier() throws Exception {
         Assertions.assertTrue(E2EPostgreSQLExtension.isRunning());
         Assertions.assertEquals(0, worshipDepartmentRepository.count());
 
-        final var expectedName = "Coral";
+        final var expectedName = WorshipDepartmentFixture.NAME;
         final Boolean expectedIsActive = true;
 
         final var actualId = givenAWorshipDepartment(expectedName, expectedIsActive);
@@ -94,27 +102,29 @@ class WorshipDepartmentE2ETest implements MockDsl {
     }
 
     @Test
-    void asACatalogAdminIShouldBeAbleToSeeATreatedErrorByGettingANotFoundWorshipDepartment() throws Exception {
+    @DisplayName("As a catalog admin I should be able to see a treated error by getting a not found worship department")
+    void testAsACatalogAdminIShouldBeAbleToSeeATreatedErrorByGettingANotFoundWorshipDepartment() throws Exception {
         Assertions.assertTrue(E2EPostgreSQLExtension.isRunning());
         Assertions.assertEquals(0, worshipDepartmentRepository.count());
 
-        final var aRequest = get("/worship-departments/123")
+        final var aRequest = get(ApiPathsFixture.worshipDepartmentLocation(TestIdsFixture.FIXED_ID))
                 .accept(MediaType.APPLICATION_JSON)
                 .contentType(MediaType.APPLICATION_JSON);
 
         this.mvc.perform(aRequest)
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.message", equalTo("WorshipDepartment with ID 123 was not found")));
+                .andExpect(jsonPath("$.message", equalTo(TestMessagesFixture.worshipDepartmentNotFoundMessage())));
     }
 
     @Test
-    void asACatalogAdminIShouldBeAbleToUpdateAWorshipDepartmentByItsIdentifier() throws Exception {
+    @DisplayName("As a catalog admin I should be able to update a worship department by its identifier")
+    void testAsACatalogAdminIShouldBeAbleToUpdateAWorshipDepartmentByItsIdentifier() throws Exception {
         Assertions.assertTrue(E2EPostgreSQLExtension.isRunning());
         Assertions.assertEquals(0, worshipDepartmentRepository.count());
 
         final var actualId = givenAWorshipDepartment("Cor", true);
 
-        final var expectedName = "Coral";
+        final var expectedName = WorshipDepartmentFixture.NAME;
         final var expectedIsActive = true;
 
         final var aRequestBody = new UpdateWorshipDepartmentRequest(expectedName, expectedIsActive);
@@ -132,11 +142,12 @@ class WorshipDepartmentE2ETest implements MockDsl {
     }
 
     @Test
-    void asACatalogAdminIShouldBeAbleToInactivateAWorshipDepartmentByItsIdentifier() throws Exception {
+    @DisplayName("As a catalog admin I should be able to inactivate a worship department by its identifier")
+    void testAsACatalogAdminIShouldBeAbleToInactivateAWorshipDepartmentByItsIdentifier() throws Exception {
         Assertions.assertTrue(E2EPostgreSQLExtension.isRunning());
         Assertions.assertEquals(0, worshipDepartmentRepository.count());
 
-        final var expectedName = "Coral";
+        final var expectedName = WorshipDepartmentFixture.NAME;
         final var expectedIsActive = false;
 
         final var actualId = givenAWorshipDepartment(expectedName, true);
@@ -156,11 +167,12 @@ class WorshipDepartmentE2ETest implements MockDsl {
     }
 
     @Test
-    void asACatalogAdminIShouldBeAbleToActivateAWorshipDepartmentByItsIdentifier() throws Exception {
+    @DisplayName("As a catalog admin I should be able to activate a worship department by its identifier")
+    void testAsACatalogAdminIShouldBeAbleToActivateAWorshipDepartmentByItsIdentifier() throws Exception {
         Assertions.assertTrue(E2EPostgreSQLExtension.isRunning());
         Assertions.assertEquals(0, worshipDepartmentRepository.count());
 
-        final var expectedName = "Coral";
+        final var expectedName = WorshipDepartmentFixture.NAME;
         final var expectedIsActive = true;
 
         final var actualId = givenAWorshipDepartment(expectedName, false);
@@ -180,11 +192,12 @@ class WorshipDepartmentE2ETest implements MockDsl {
     }
 
     @Test
-    void asACatalogAdminIShouldBeAbleToDeleteAWorshipDepartmentByItsIdentifier() throws Exception {
+    @DisplayName("As a catalog admin I should be able to delete a worship department by its identifier")
+    void testAsACatalogAdminIShouldBeAbleToDeleteAWorshipDepartmentByItsIdentifier() throws Exception {
         Assertions.assertTrue(E2EPostgreSQLExtension.isRunning());
         Assertions.assertEquals(0, worshipDepartmentRepository.count());
 
-        final var actualId = givenAWorshipDepartment("Coral", true);
+        final var actualId = givenAWorshipDepartment(WorshipDepartmentFixture.NAME, true);
 
         deleteAWorshipDepartment(actualId)
                 .andExpect(status().isNoContent());
@@ -193,7 +206,8 @@ class WorshipDepartmentE2ETest implements MockDsl {
     }
 
     @Test
-    void asACatalogAdminIShouldNotSeeAnErrorByDeletingANotExistentWorshipDepartment() throws Exception {
+    @DisplayName("As a catalog admin I should not see an error by deleting a not existent worship department")
+    void testAsACatalogAdminIShouldNotSeeAnErrorByDeletingANotExistentWorshipDepartment() throws Exception {
         Assertions.assertTrue(E2EPostgreSQLExtension.isRunning());
         Assertions.assertEquals(0, worshipDepartmentRepository.count());
 

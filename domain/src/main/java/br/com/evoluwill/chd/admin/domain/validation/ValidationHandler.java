@@ -13,15 +13,16 @@ public interface ValidationHandler {
     List<Error> getErrors();
 
     default boolean hasError() {
-        return getErrors() != null && !getErrors().isEmpty();
+        final var errors = getErrors();
+        return errors != null && !errors.isEmpty();
     }
 
     default Error firstError() {
-        if (getErrors() != null && !getErrors().isEmpty()) {
-            return getErrors().get(0);
-        } else {
+        final var errors = getErrors();
+        if (errors == null || errors.isEmpty()) {
             return null;
         }
+        return errors.get(0);
     }
 
     interface Validation<T> {

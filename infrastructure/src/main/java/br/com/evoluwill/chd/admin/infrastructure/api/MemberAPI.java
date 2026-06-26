@@ -17,9 +17,10 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import br.com.evoluwill.chd.admin.application.usecases.member.create.CreateMemberOutput;
+import br.com.evoluwill.chd.admin.application.usecases.member.update.UpdateMemberOutput;
 import br.com.evoluwill.chd.admin.domain.pagination.Pagination;
 import br.com.evoluwill.chd.admin.infrastructure.member.models.CreateMemberRequest;
-import br.com.evoluwill.chd.admin.infrastructure.member.models.MemberListResponse;
 import br.com.evoluwill.chd.admin.infrastructure.member.models.MemberResponse;
 import br.com.evoluwill.chd.admin.infrastructure.member.models.UpdateMemberRequest;
 
@@ -33,7 +34,7 @@ public interface MemberAPI {
             @ApiResponse(responseCode = "201", description = "Created successfully"),
             @ApiResponse(responseCode = "422", description = "A validation error was thrown"),
             @ApiResponse(responseCode = "500", description = "An internal server error was thrown"), })
-    ResponseEntity<?> create(@RequestBody CreateMemberRequest input);
+    ResponseEntity<CreateMemberOutput> create(@RequestBody CreateMemberRequest input);
 
     @GetMapping
     @Operation(summary = "List all members paginated")
@@ -41,7 +42,7 @@ public interface MemberAPI {
             @ApiResponse(responseCode = "200", description = "Listed successfully"),
             @ApiResponse(responseCode = "422", description = "A invalid parameter was received"),
             @ApiResponse(responseCode = "500", description = "An internal server error was thrown"), })
-    Pagination<MemberListResponse> list(
+    Pagination<MemberResponse> list(
             @RequestParam(name = "search", required = false, defaultValue = "") final String search,
             @RequestParam(name = "page", required = false, defaultValue = "0") final int page,
             @RequestParam(name = "perPage", required = false, defaultValue = "10") final int perPage,
@@ -62,7 +63,9 @@ public interface MemberAPI {
             @ApiResponse(responseCode = "200", description = "Member updated successfully"),
             @ApiResponse(responseCode = "404", description = "Member was not found"),
             @ApiResponse(responseCode = "500", description = "An internal server error was thrown"), })
-    ResponseEntity<?> updateById(@PathVariable(name = "id") String id, @RequestBody UpdateMemberRequest input);
+    ResponseEntity<UpdateMemberOutput> updateById(
+            @PathVariable(name = "id") String id,
+            @RequestBody UpdateMemberRequest input);
 
     @DeleteMapping(value = "{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)

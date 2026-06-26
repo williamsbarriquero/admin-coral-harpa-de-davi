@@ -9,6 +9,7 @@ buildscript {
 
 plugins {
     id("java-conventions")
+    `java-test-fixtures`
     id("jacoco-report-aggregation")
     application
     id("org.springframework.boot") version "4.0.6"
@@ -21,6 +22,13 @@ group = "br.com.evoluwill.chd.admin.infrastructure"
 tasks.withType<Test>().configureEach {
     maxParallelForks = 1
 }
+
+tasks.named<Test>("test") {
+    useJUnitPlatform {
+        excludeTags("e2eTest")
+    }
+}
+
 
 tasks.bootJar {
     archiveFileName.set("application.jar")
@@ -64,7 +72,9 @@ dependencies {
     testImplementation("org.springframework.boot:spring-boot-starter-amqp-test")
     testImplementation("org.springframework.boot:spring-boot-starter-jackson-test")
 
-    testImplementation(project(path = ":domain", configuration = "testClasses"))
+    testImplementation(testFixtures(project(":domain")))
+    testImplementation(testFixtures(project(":application")))
+    testFixturesApi(testFixtures(project(":domain")))
     testImplementation(platform("org.testcontainers:testcontainers-bom:2.0.5"))
     testImplementation("org.testcontainers:testcontainers")
     testImplementation("org.testcontainers:testcontainers-postgresql")

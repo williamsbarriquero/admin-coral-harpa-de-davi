@@ -26,7 +26,36 @@ Workflow [`.github/workflows/sonarcloud.yml`](../.github/workflows/sonarcloud.ym
 
 PRs com gate reprovado não devem ser mergeados.
 
+## Convenção de testes (Sonar S3578)
+
+| Onde | Padrão |
+|------|--------|
+| Nome do método | `test` + camelCase, **sem** `_` (ex.: `testGivenAValidCommandWhenCallsCreateMemberShouldReturnMemberId`) |
+| Descrição legível | `@DisplayName` com Given/When/Should ou narrativa E2E |
+
+Exemplo:
+
+```java
+@Test
+@DisplayName("Given a valid command, when calls create member, should return member id")
+void testGivenAValidCommandWhenCallsCreateMemberShouldReturnMemberId() {
+```
+
+`@DisplayName` fica na linha imediatamente acima do método; `@Test` (ou `@ParameterizedTest` + `@CsvSource`) vem antes.
+
+Métodos que já seguem `test*` (ex.: `testMarshall`) mantêm o nome e ganham `@DisplayName` descritivo.
+
+## Quality Gate no CI
+
+O build falha se o gate reprovar (`sonar.qualitygate.wait=true` em [`build.gradle.kts`](../build.gradle.kts)).
+
+Checklist de issues corrigidas e hotspots pendentes: [`docs/SONAR_TRIAGE.md`](SONAR_TRIAGE.md).
+
+### Security Hotspots (manual)
+
+No dashboard: **Security Hotspots** → revisar senhas em YAML de dev/test → marcar **Safe** com justificativa.
+
 ## Após a primeira análise
 
 - Revisar duplicações em migrations Flyway (`sonar.cpd.exclusions` já ignora `**/db/migration/**`)
-- Ajustar definição de **New Code** em Project Settings, se necessário
+- Ajustar definição de **New Code** em Project Settings (referência `main`)

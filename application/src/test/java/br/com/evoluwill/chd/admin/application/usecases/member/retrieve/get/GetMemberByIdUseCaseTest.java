@@ -10,18 +10,22 @@ import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 
 import br.com.evoluwill.chd.admin.application.usecases.UseCaseTest;
+import br.com.evoluwill.chd.admin.domain.fixture.TestIdsFixture;
+import br.com.evoluwill.chd.admin.domain.fixture.MemberFixture;
 import br.com.evoluwill.chd.admin.domain.exceptions.NotFoundException;
 import br.com.evoluwill.chd.admin.domain.member.Member;
 import br.com.evoluwill.chd.admin.domain.member.MemberGateway;
 import br.com.evoluwill.chd.admin.domain.member.MemberID;
 import br.com.evoluwill.chd.admin.domain.member.MemberType;
 import br.com.evoluwill.chd.admin.domain.worshipdepartment.WorshipDepartmentID;
+import br.com.evoluwill.chd.admin.domain.fixture.TestMessagesFixture;
 
 class GetMemberByIdUseCaseTest extends UseCaseTest {
 
@@ -37,20 +41,21 @@ class GetMemberByIdUseCaseTest extends UseCaseTest {
     }
 
     @Test
-    void givenAValidId_whenCallsGetMember_shouldReturnMember() {
-        final var expectedName = "John Doe";
-        final var expectedPhone = "11999999999";
-        final var expectedBirthDate = LocalDate.of(1990, 1, 1);
+    @DisplayName("Given a valid id, when calls get member, should return member")
+    void testGivenAValidIdWhenCallsGetMemberShouldReturnMember() {
+        final var expectedName = MemberFixture.NAME;
+        final var expectedPhone = MemberFixture.PHONE;
+        final var expectedBirthDate = MemberFixture.BIRTH_DATE;
         final var expectedIsActive = true;
         final var expectedMemberType = MemberType.LEADER;
         final var expectedWorshipDepartments = List.of(
-                WorshipDepartmentID.from("123"),
-                WorshipDepartmentID.from("456"));
+                TestIdsFixture.worshipDepartmentId(),
+                TestIdsFixture.worshipDepartmentId(TestIdsFixture.SECOND_ID));
 
         final var aMember = Member.newMember(expectedName, expectedPhone, expectedBirthDate, expectedIsActive,
                 expectedMemberType);
-        aMember.addWorshipDepartment(WorshipDepartmentID.from("123"));
-        aMember.addWorshipDepartment(WorshipDepartmentID.from("456"));
+        aMember.addWorshipDepartment(TestIdsFixture.worshipDepartmentId());
+        aMember.addWorshipDepartment(TestIdsFixture.worshipDepartmentId(TestIdsFixture.SECOND_ID));
 
         final var expectedId = aMember.getId();
 
@@ -74,10 +79,11 @@ class GetMemberByIdUseCaseTest extends UseCaseTest {
     }
 
     @Test
-    void givenAValidId_whenCallsGetInactiveMember_shouldReturnMember() {
-        final var expectedName = "John Doe";
-        final var expectedPhone = "11999999999";
-        final var expectedBirthDate = LocalDate.of(1990, 1, 1);
+    @DisplayName("Given a valid id, when calls get inactive member, should return member")
+    void testGivenAValidIdWhenCallsGetInactiveMemberShouldReturnMember() {
+        final var expectedName = MemberFixture.NAME;
+        final var expectedPhone = MemberFixture.PHONE;
+        final var expectedBirthDate = MemberFixture.BIRTH_DATE;
         final var expectedIsActive = false;
         final var expectedMemberType = MemberType.COMPONENT;
 
@@ -106,9 +112,10 @@ class GetMemberByIdUseCaseTest extends UseCaseTest {
     }
 
     @Test
-    void givenAValidId_whenCallsGetMemberAndDoesNotExists_shouldReturnNotFound() {
-        final var expectedErrorMessage = "Member with ID 123 was not found";
-        final var expectedId = MemberID.from("123");
+    @DisplayName("Given a valid id, when calls get member and does not exists, should return not found")
+    void testGivenAValidIdWhenCallsGetMemberAndDoesNotExistsShouldReturnNotFound() {
+        final var expectedErrorMessage = TestMessagesFixture.memberNotFoundMessage();
+        final var expectedId = TestIdsFixture.memberId();
 
         when(memberGateway.findById(eq(expectedId)))
                 .thenReturn(Optional.empty());

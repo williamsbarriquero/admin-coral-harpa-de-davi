@@ -10,6 +10,7 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import br.com.evoluwill.chd.admin.infrastructure.member.persistence.MemberRepository;
 import br.com.evoluwill.chd.admin.infrastructure.worshipdepartment.persistence.WorshipDepartmentRepository;
+import br.com.evoluwill.chd.admin.infrastructure.worshipservice.persistence.WorshipServiceRepository;
 
 public class DatabaseCleanUpExtension implements BeforeEachCallback {
 
@@ -19,7 +20,8 @@ public class DatabaseCleanUpExtension implements BeforeEachCallback {
 
         cleanUp(List.of(
                 appContext.getBean(MemberRepository.class),
-                appContext.getBean(WorshipDepartmentRepository.class)
+                appContext.getBean(WorshipDepartmentRepository.class),
+                appContext.getBean(WorshipServiceRepository.class)
         ));
     }
 

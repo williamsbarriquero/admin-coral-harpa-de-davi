@@ -1,6 +1,7 @@
 package br.com.evoluwill.chd.admin.application.worshipdepartment.create;
 
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import static org.mockito.ArgumentMatchers.any;
 import org.mockito.Mockito;
@@ -13,6 +14,8 @@ import br.com.evoluwill.chd.admin.application.usecases.worshipdepartment.create.
 import br.com.evoluwill.chd.admin.domain.exceptions.NotificationException;
 import br.com.evoluwill.chd.admin.domain.worshipdepartment.WorshipDepartmentGateway;
 import br.com.evoluwill.chd.admin.infrastructure.worshipdepartment.persistence.WorshipDepartmentRepository;
+import br.com.evoluwill.chd.admin.domain.fixture.WorshipDepartmentFixture;
+import br.com.evoluwill.chd.admin.domain.fixture.ValidationFixture;
 
 @IntegrationTest
 class CreateWorshipDepartmentUseCaseIT {
@@ -27,8 +30,9 @@ class CreateWorshipDepartmentUseCaseIT {
     private WorshipDepartmentRepository worshipDepartmentRepository;
 
     @Test
-    void givenAValidCommand_whenCallsCreateWorshipDepartment_shouldReturnWorshipDepartmentId() {
-        final var expectedName = "Coral";
+    @DisplayName("Given a valid command, when calls create worship department, should return worship department id")
+    void testGivenAValidCommandWhenCallsCreateWorshipDepartmentShouldReturnWorshipDepartmentId() {
+        final var expectedName = WorshipDepartmentFixture.NAME;
         final var expectedIsActive = true;
 
         final var aCommand = CreateWorshipDepartmentCommand.with(expectedName, expectedIsActive);
@@ -48,8 +52,9 @@ class CreateWorshipDepartmentUseCaseIT {
     }
 
     @Test
-    void givenAValidCommandWithInactiveWorshipDepartment_whenCallsCreateWorshipDepartment_shouldReturnWorshipDepartmentId() {
-        final var expectedName = "Coral";
+    @DisplayName("Given a valid command with inactive worship department, when calls create worship department, should return worship department id")
+    void testGivenAValidCommandWithInactiveWorshipDepartmentWhenCallsCreateWorshipDepartmentShouldReturnWorshipDepartmentId() {
+        final var expectedName = WorshipDepartmentFixture.NAME;
         final var expectedIsActive = false;
 
         final var aCommand = CreateWorshipDepartmentCommand.with(expectedName, expectedIsActive);
@@ -69,8 +74,9 @@ class CreateWorshipDepartmentUseCaseIT {
     }
 
     @Test
-    void givenAInvalidEmptyName_whenCallsCreateWorshipDepartment_shouldReturnDomainException() {
-        final var expectedErrorMessage = "'name' should not be empty";
+    @DisplayName("Given a invalid empty name, when calls create worship department, should return domain exception")
+    void testGivenAInvalidEmptyNameWhenCallsCreateWorshipDepartmentShouldReturnDomainException() {
+        final var expectedErrorMessage = ValidationFixture.NAME_EMPTY;
         final var expectedErrorCount = 1;
 
         final var aCommand = CreateWorshipDepartmentCommand.with(" ", true);
@@ -87,8 +93,9 @@ class CreateWorshipDepartmentUseCaseIT {
     }
 
     @Test
-    void givenAInvalidNullName_whenCallsCreateWorshipDepartment_shouldReturnDomainException() {
-        final var expectedErrorMessage = "'name' should not be null";
+    @DisplayName("Given a invalid null name, when calls create worship department, should return domain exception")
+    void testGivenAInvalidNullNameWhenCallsCreateWorshipDepartmentShouldReturnDomainException() {
+        final var expectedErrorMessage = ValidationFixture.NAME_NULL;
         final var expectedErrorCount = 1;
 
         final var aCommand = CreateWorshipDepartmentCommand.with(null, true);
@@ -105,7 +112,8 @@ class CreateWorshipDepartmentUseCaseIT {
     }
 
     @Test
-    void givenAInvalidNameShorterThanMinimum_whenCallsCreateWorshipDepartment_shouldReturnDomainException() {
+    @DisplayName("Given a invalid name shorter than minimum, when calls create worship department, should return domain exception")
+    void testGivenAInvalidNameShorterThanMinimumWhenCallsCreateWorshipDepartmentShouldReturnDomainException() {
         final var expectedErrorMessage = "'name' must be between 3 and 50 characters";
         final var expectedErrorCount = 1;
 
@@ -123,7 +131,8 @@ class CreateWorshipDepartmentUseCaseIT {
     }
 
     @Test
-    void givenAInvalidNameLongerThanMaximum_whenCallsCreateWorshipDepartment_shouldReturnDomainException() {
+    @DisplayName("Given a invalid name longer than maximum, when calls create worship department, should return domain exception")
+    void testGivenAInvalidNameLongerThanMaximumWhenCallsCreateWorshipDepartmentShouldReturnDomainException() {
         final var expectedErrorMessage = "'name' must be between 3 and 50 characters";
         final var expectedErrorCount = 1;
 

@@ -2,7 +2,7 @@
 
 The following was discovered as part of building this project:
 
-* No Docker Compose services found. As of now, the application won't start! Please add at least one service to the `compose.yaml` file.
+* O `compose.yaml` inclui PostgreSQL para desenvolvimento e testes E2E locais.
 
 ## Getting Started
 
@@ -37,9 +37,20 @@ These additional references should also help you:
 
 This project contains a Docker Compose file named `compose.yaml`.
 
-However, no services were found. As of now, the application won't start!
+### Testes E2E
 
-Please make sure to add at least one service in the `compose.yaml` file.
+Os testes com tag `e2eTest` **não rodam** em `./gradlew test` (são excluídos de propósito). Use a task dedicada:
+
+```shell
+# Opção 1: Docker Desktop em execução
+./gradlew e2eTests
+
+# Opção 2: PostgreSQL do compose (sem Testcontainers)
+docker compose up -d
+E2E_POSTGRES_PORT=5432 ./gradlew e2eTests
+```
+
+Credenciais esperadas: usuário `postgres`, senha `123456`, database `adm_chd` (ver `application-test-e2e.yml`).
 
 ## GraalVM Native Support
 

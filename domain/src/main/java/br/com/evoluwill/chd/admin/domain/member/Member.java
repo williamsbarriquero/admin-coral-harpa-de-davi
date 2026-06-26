@@ -6,24 +6,20 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-import br.com.evoluwill.chd.admin.domain.AggregateRoot;
-import br.com.evoluwill.chd.admin.domain.exceptions.NotificationException;
+import br.com.evoluwill.chd.admin.domain.ActivatableAggregateRoot;
 import br.com.evoluwill.chd.admin.domain.utils.InstantUtils;
 import br.com.evoluwill.chd.admin.domain.validation.ValidationHandler;
-import br.com.evoluwill.chd.admin.domain.validation.handler.Notification;
 import br.com.evoluwill.chd.admin.domain.worshipdepartment.WorshipDepartmentID;
 
-public class Member extends AggregateRoot<MemberID> {
+public class Member extends ActivatableAggregateRoot<MemberID> {
+
+    private static final String VALIDATION_FAILURE_MESSAGE = "Failed to create a Aggregate Member";
 
     private String name;
     private String phone;
     private LocalDate birthDate;
-    private boolean active;
     private MemberType type;
     private List<WorshipDepartmentID> worshipDepartments;
-    private final Instant createdAt;
-    private Instant updatedAt;
-    private Instant deletedAt;
 
     private Member(
             final MemberID id,
@@ -36,17 +32,13 @@ public class Member extends AggregateRoot<MemberID> {
             final Instant createdAt,
             final Instant updatedAt,
             final Instant deletedAt) {
-        super(id);
+        super(id, active, createdAt, updatedAt, deletedAt);
         this.name = name;
         this.phone = phone;
         this.birthDate = birthDate;
-        this.active = active;
         this.type = type;
         this.worshipDepartments = worshipDepartments;
-        this.createdAt = createdAt;
-        this.updatedAt = updatedAt;
-        this.deletedAt = deletedAt;
-        selfValidate();
+        selfValidate(VALIDATION_FAILURE_MESSAGE);
     }
 
     public static Member newMember(
@@ -58,9 +50,18 @@ public class Member extends AggregateRoot<MemberID> {
 
         final var id = MemberID.unique();
         final var now = InstantUtils.now();
-        final var deletedAt = isActive ? null : now;
         final var type = memberType != null ? memberType : MemberType.COMPONENT;
-        return new Member(id, name, phone, birthDate, isActive, type, new ArrayList<>(), now, now, deletedAt);
+        return new Member(
+                id,
+                name,
+                phone,
+                birthDate,
+                isActive,
+                type,
+                new ArrayList<>(),
+                now,
+                now,
+                initialDeletedAt(isActive, now));
     }
 
     public static Member with(
@@ -113,34 +114,24 @@ public class Member extends AggregateRoot<MemberID> {
             final boolean isActive,
             final MemberType memberType,
             final List<WorshipDepartmentID> worshipDepartments) {
-        if (isActive) {
-            activate();
-        } else {
-            deactivate();
-        }
+        applyActivationState(isActive);
         this.name = name;
         this.phone = phone;
         this.birthDate = birthDate;
         this.type = memberType;
         this.worshipDepartments = worshipDepartments;
-        this.updatedAt = InstantUtils.now();
-        selfValidate();
+        touchUpdatedAt();
+        selfValidate(VALIDATION_FAILURE_MESSAGE);
         return this;
     }
 
     public Member deactivate() {
-        if (getDeletedAt() == null) {
-            this.deletedAt = InstantUtils.now();
-        }
-        this.active = false;
-        this.updatedAt = InstantUtils.now();
+        markDeactivated();
         return this;
     }
 
     public Member activate() {
-        this.deletedAt = null;
-        this.active = true;
-        this.updatedAt = InstantUtils.now();
+        markActivated();
         return this;
     }
 
@@ -156,10 +147,6 @@ public class Member extends AggregateRoot<MemberID> {
         return birthDate;
     }
 
-    public boolean isActive() {
-        return active;
-    }
-
     public MemberType getType() {
         return type;
     }
@@ -168,33 +155,12 @@ public class Member extends AggregateRoot<MemberID> {
         return Collections.unmodifiableList(worshipDepartments);
     }
 
-    public Instant getCreatedAt() {
-        return createdAt;
-    }
-
-    public Instant getUpdatedAt() {
-        return updatedAt;
-    }
-
-    public Instant getDeletedAt() {
-        return deletedAt;
-    }
-
-    private void selfValidate() {
-        final var notification = Notification.create();
-        validate(notification);
-
-        if (notification.hasError()) {
-            throw new NotificationException("Failed to create a Aggregate Member", notification);
-        }
-    }
-
     public Member addWorshipDepartment(final WorshipDepartmentID worshipDepartmentID) {
         if (worshipDepartmentID == null) {
             return this;
         }
         this.worshipDepartments.add(worshipDepartmentID);
-        this.updatedAt = InstantUtils.now();
+        touchUpdatedAt();
         return this;
     }
 
@@ -203,7 +169,7 @@ public class Member extends AggregateRoot<MemberID> {
             return this;
         }
         this.worshipDepartments.addAll(worshipDepartments);
-        this.updatedAt = InstantUtils.now();
+        touchUpdatedAt();
         return this;
     }
 
@@ -212,7 +178,7 @@ public class Member extends AggregateRoot<MemberID> {
             return this;
         }
         this.worshipDepartments.remove(worshipDepartmentID);
-        this.updatedAt = InstantUtils.now();
+        touchUpdatedAt();
         return this;
     }
 }

@@ -1,18 +1,20 @@
 package br.com.evoluwill.chd.admin.domain.worshipdepartment;
 
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import br.com.evoluwill.chd.admin.domain.UnitTest;
 import br.com.evoluwill.chd.admin.domain.exceptions.NotificationException;
+import br.com.evoluwill.chd.admin.domain.fixture.WorshipDepartmentFixture;
+import br.com.evoluwill.chd.admin.domain.fixture.ValidationFixture;
 
 class WorshipDepartmentTest extends UnitTest {
 
-    private static final String VALID_NAME = "Coral";
-
     @Test
-    void givenValidParams_whenCallNewWorshipDepartment_shouldInstantiateAWorshipDepartment() {
-        final var expectedName = VALID_NAME;
+    @DisplayName("Given valid params, when call new worship department, should instantiate a worship department")
+    void testGivenValidParamsWhenCallNewWorshipDepartmentShouldInstantiateAWorshipDepartment() {
+        final var expectedName = WorshipDepartmentFixture.NAME;
         final var expectedIsActive = true;
 
         final var actualWorshipDepartment = WorshipDepartment.newWorshipDepartment(expectedName, expectedIsActive);
@@ -27,8 +29,9 @@ class WorshipDepartmentTest extends UnitTest {
     }
 
     @Test
-    void givenValidParamsWithInactive_whenCallNewWorshipDepartment_shouldInstantiateAWorshipDepartment() {
-        final var expectedName = VALID_NAME;
+    @DisplayName("Given valid params with inactive, when call new worship department, should instantiate a worship department")
+    void testGivenValidParamsWithInactiveWhenCallNewWorshipDepartmentShouldInstantiateAWorshipDepartment() {
+        final var expectedName = WorshipDepartmentFixture.NAME;
         final var expectedIsActive = false;
 
         final var actualWorshipDepartment = WorshipDepartment.newWorshipDepartment(expectedName, expectedIsActive);
@@ -43,11 +46,12 @@ class WorshipDepartmentTest extends UnitTest {
     }
 
     @Test
-    void givenInvalidNullName_whenCallNewWorshipDepartmentAndValidate_shouldReceiveAError() {
+    @DisplayName("Given invalid null name, when call new worship department and validate, should receive a error")
+    void testGivenInvalidNullNameWhenCallNewWorshipDepartmentAndValidateShouldReceiveAError() {
         final String expectedName = null;
         final var expectedIsActive = true;
         final var expectedErrorCount = 1;
-        final var expectedErrorMessage = "'name' should not be null";
+        final var expectedErrorMessage = ValidationFixture.NAME_NULL;
 
         final var actualException = Assertions.assertThrows(NotificationException.class, () -> {
             WorshipDepartment.newWorshipDepartment(expectedName, expectedIsActive);
@@ -58,11 +62,12 @@ class WorshipDepartmentTest extends UnitTest {
     }
 
     @Test
-    void givenInvalidEmptyName_whenCallNewWorshipDepartmentAndValidate_shouldReceiveAError() {
+    @DisplayName("Given invalid empty name, when call new worship department and validate, should receive a error")
+    void testGivenInvalidEmptyNameWhenCallNewWorshipDepartmentAndValidateShouldReceiveAError() {
         final var expectedName = " ";
         final var expectedIsActive = true;
         final var expectedErrorCount = 1;
-        final var expectedErrorMessage = "'name' should not be empty";
+        final var expectedErrorMessage = ValidationFixture.NAME_EMPTY;
 
         final var actualException = Assertions.assertThrows(NotificationException.class, () -> {
             WorshipDepartment.newWorshipDepartment(expectedName, expectedIsActive);
@@ -73,7 +78,8 @@ class WorshipDepartmentTest extends UnitTest {
     }
 
     @Test
-    void givenInvalidNameWithLengthLessThanMinimum_whenCallNewWorshipDepartmentAndValidate_shouldReceiveAError() {
+    @DisplayName("Given invalid name with length less than minimum, when call new worship department and validate, should receive a error")
+    void testGivenInvalidNameWithLengthLessThanMinimumWhenCallNewWorshipDepartmentAndValidateShouldReceiveAError() {
         final var expectedName = "ab";
         final var expectedIsActive = true;
         final var expectedErrorCount = 1;
@@ -88,7 +94,8 @@ class WorshipDepartmentTest extends UnitTest {
     }
 
     @Test
-    void givenInvalidNameWithLengthGreaterThanMaximum_whenCallNewWorshipDepartmentAndValidate_shouldReceiveAError() {
+    @DisplayName("Given invalid name with length greater than maximum, when call new worship department and validate, should receive a error")
+    void testGivenInvalidNameWithLengthGreaterThanMaximumWhenCallNewWorshipDepartmentAndValidateShouldReceiveAError() {
         final var expectedName = "a".repeat(51);
         final var expectedIsActive = true;
         final var expectedErrorCount = 1;
@@ -103,8 +110,9 @@ class WorshipDepartmentTest extends UnitTest {
     }
 
     @Test
-    void givenValidWorshipDepartment_whenCallWithCopyFactory_shouldInstantiateACopy() {
-        final var expectedWorshipDepartment = WorshipDepartment.newWorshipDepartment(VALID_NAME, true);
+    @DisplayName("Given valid worship department, when call with copy factory, should instantiate a copy")
+    void testGivenValidWorshipDepartmentWhenCallWithCopyFactoryShouldInstantiateACopy() {
+        final var expectedWorshipDepartment = WorshipDepartment.newWorshipDepartment(WorshipDepartmentFixture.NAME, true);
 
         final var actualCopy = WorshipDepartment.with(expectedWorshipDepartment);
 
@@ -118,8 +126,9 @@ class WorshipDepartmentTest extends UnitTest {
     }
 
     @Test
-    void givenAnActiveWorshipDepartment_whenCallDeactivate_shouldReceiveOK() {
-        final var expectedName = VALID_NAME;
+    @DisplayName("Given an active worship department, when call deactivate, should receive o k")
+    void testGivenAnActiveWorshipDepartmentWhenCallDeactivateShouldReceiveOK() {
+        final var expectedName = WorshipDepartmentFixture.NAME;
         final var expectedIsActive = false;
 
         final var actualWorshipDepartment = WorshipDepartment.newWorshipDepartment(expectedName, true);
@@ -142,8 +151,9 @@ class WorshipDepartmentTest extends UnitTest {
     }
 
     @Test
-    void givenAnInactiveWorshipDepartment_whenCallActivate_shouldReceiveOK() {
-        final var expectedName = VALID_NAME;
+    @DisplayName("Given an inactive worship department, when call activate, should receive o k")
+    void testGivenAnInactiveWorshipDepartmentWhenCallActivateShouldReceiveOK() {
+        final var expectedName = WorshipDepartmentFixture.NAME;
         final var expectedIsActive = true;
 
         final var actualWorshipDepartment = WorshipDepartment.newWorshipDepartment(expectedName, false);
@@ -167,8 +177,9 @@ class WorshipDepartmentTest extends UnitTest {
     }
 
     @Test
-    void givenAnAlreadyDeactivatedWorshipDepartment_whenCallDeactivate_shouldKeepSameDeletedAt() {
-        final var actualWorshipDepartment = WorshipDepartment.newWorshipDepartment(VALID_NAME, false);
+    @DisplayName("Given an already deactivated worship department, when call deactivate, should keep same deleted at")
+    void testGivenAnAlreadyDeactivatedWorshipDepartmentWhenCallDeactivateShouldKeepSameDeletedAt() {
+        final var actualWorshipDepartment = WorshipDepartment.newWorshipDepartment(WorshipDepartmentFixture.NAME, false);
         final var expectedDeletedAt = actualWorshipDepartment.getDeletedAt();
 
         actualWorshipDepartment.deactivate();
@@ -178,7 +189,8 @@ class WorshipDepartmentTest extends UnitTest {
     }
 
     @Test
-    void givenAValidInactiveWorshipDepartment_whenCallUpdateWithActivate_shouldReceiveWorshipDepartmentUpdated() {
+    @DisplayName("Given a valid inactive worship department, when call update with activate, should receive worship department updated")
+    void testGivenAValidInactiveWorshipDepartmentWhenCallUpdateWithActivateShouldReceiveWorshipDepartmentUpdated() {
         final var expectedName = "Infantil";
         final var expectedIsActive = true;
 
@@ -202,7 +214,8 @@ class WorshipDepartmentTest extends UnitTest {
     }
 
     @Test
-    void givenAValidActiveWorshipDepartment_whenCallUpdateWithInactivate_shouldReceiveWorshipDepartmentUpdated() {
+    @DisplayName("Given a valid active worship department, when call update with inactivate, should receive worship department updated")
+    void testGivenAValidActiveWorshipDepartmentWhenCallUpdateWithInactivateShouldReceiveWorshipDepartmentUpdated() {
         final var expectedName = "Infantil";
         final var expectedIsActive = false;
 
@@ -226,11 +239,12 @@ class WorshipDepartmentTest extends UnitTest {
     }
 
     @Test
-    void givenAValidWorshipDepartment_whenCallUpdateWithEmptyName_shouldReceiveNotificationException() {
+    @DisplayName("Given a valid worship department, when call update with empty name, should receive notification exception")
+    void testGivenAValidWorshipDepartmentWhenCallUpdateWithEmptyNameShouldReceiveNotificationException() {
         final var expectedName = " ";
         final var expectedIsActive = true;
         final var expectedErrorCount = 1;
-        final var expectedErrorMessage = "'name' should not be empty";
+        final var expectedErrorMessage = ValidationFixture.NAME_EMPTY;
 
         final var actualWorshipDepartment = WorshipDepartment.newWorshipDepartment("louvor", false);
 
@@ -243,11 +257,12 @@ class WorshipDepartmentTest extends UnitTest {
     }
 
     @Test
-    void givenAValidWorshipDepartment_whenCallUpdateWithNullName_shouldReceiveNotificationException() {
+    @DisplayName("Given a valid worship department, when call update with null name, should receive notification exception")
+    void testGivenAValidWorshipDepartmentWhenCallUpdateWithNullNameShouldReceiveNotificationException() {
         final String expectedName = null;
         final var expectedIsActive = true;
         final var expectedErrorCount = 1;
-        final var expectedErrorMessage = "'name' should not be null";
+        final var expectedErrorMessage = ValidationFixture.NAME_NULL;
 
         final var actualWorshipDepartment = WorshipDepartment.newWorshipDepartment("louvor", false);
 
@@ -260,7 +275,8 @@ class WorshipDepartmentTest extends UnitTest {
     }
 
     @Test
-    void givenAValidWorshipDepartment_whenCallUpdateWithNameShorterThanMinimum_shouldReceiveNotificationException() {
+    @DisplayName("Given a valid worship department, when call update with name shorter than minimum, should receive notification exception")
+    void testGivenAValidWorshipDepartmentWhenCallUpdateWithNameShorterThanMinimumShouldReceiveNotificationException() {
         final var expectedName = "ab";
         final var expectedIsActive = true;
         final var expectedErrorCount = 1;
@@ -277,7 +293,8 @@ class WorshipDepartmentTest extends UnitTest {
     }
 
     @Test
-    void givenAValidWorshipDepartment_whenCallUpdateWithNameLongerThanMaximum_shouldReceiveNotificationException() {
+    @DisplayName("Given a valid worship department, when call update with name longer than maximum, should receive notification exception")
+    void testGivenAValidWorshipDepartmentWhenCallUpdateWithNameLongerThanMaximumShouldReceiveNotificationException() {
         final var expectedName = "a".repeat(51);
         final var expectedIsActive = true;
         final var expectedErrorCount = 1;

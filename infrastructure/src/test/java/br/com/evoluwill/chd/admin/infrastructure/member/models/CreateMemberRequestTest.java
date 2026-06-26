@@ -5,11 +5,14 @@ import java.util.List;
 
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.json.JacksonTester;
 
 import br.com.evoluwill.chd.admin.JacksonTest;
 import br.com.evoluwill.chd.admin.domain.member.MemberType;
+import br.com.evoluwill.chd.admin.domain.fixture.MemberFixture;
+import br.com.evoluwill.chd.admin.domain.fixture.TestIdsFixture;
 
 @JacksonTest
 class CreateMemberRequestTest {
@@ -18,12 +21,13 @@ class CreateMemberRequestTest {
     private JacksonTester<CreateMemberRequest> json;
 
     @Test
+    @DisplayName("should marshall to JSON")
     void testMarshall() throws Exception {
-        final var expectedName = "John Doe";
-        final var expectedPhone = "11999999999";
-        final var expectedBirthDate = LocalDate.of(1990, 1, 1);
+        final var expectedName = MemberFixture.NAME;
+        final var expectedPhone = MemberFixture.PHONE;
+        final var expectedBirthDate = MemberFixture.BIRTH_DATE;
         final var expectedMemberType = MemberType.LEADER;
-        final var expectedWorshipDepartments = List.of("123", "456");
+        final var expectedWorshipDepartments = TestIdsFixture.defaultWorshipDepartmentIdValues();
         final var expectedIsActive = true;
 
         final var request = new CreateMemberRequest(
@@ -47,12 +51,13 @@ class CreateMemberRequestTest {
     }
 
     @Test
+    @DisplayName("should unmarshall from JSON")
     void testUnmarshall() throws Exception {
-        final var expectedName = "John Doe";
-        final var expectedPhone = "11999999999";
-        final var expectedBirthDate = LocalDate.of(1990, 1, 1);
+        final var expectedName = MemberFixture.NAME;
+        final var expectedPhone = MemberFixture.PHONE;
+        final var expectedBirthDate = MemberFixture.BIRTH_DATE;
         final var expectedMemberType = MemberType.LEADER;
-        final var expectedWorshipDepartments = List.of("123", "456");
+        final var expectedWorshipDepartments = TestIdsFixture.defaultWorshipDepartmentIdValues();
         final var expectedIsActive = true;
 
         final var worshipDepartmentsJson = expectedWorshipDepartments.stream()

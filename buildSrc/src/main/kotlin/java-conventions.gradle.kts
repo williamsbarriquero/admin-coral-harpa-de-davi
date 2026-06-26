@@ -42,21 +42,33 @@ tasks.named<Test>("test") {
 
 tasks.register<Test>("unitTests") {
     group = "verification"
+    description = "Runs tests tagged with 'unitTest'"
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
     useJUnitPlatform {
         includeTags("unitTest")
     }
+    shouldRunAfter(tasks.named("test"))
 }
 
 tasks.register<Test>("integrationTests") {
     group = "verification"
+    description = "Runs tests tagged with 'integrationTest'"
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
     useJUnitPlatform {
         includeTags("integrationTest")
     }
+    shouldRunAfter(tasks.named("test"))
 }
 
 tasks.register<Test>("e2eTests") {
     group = "verification"
+    description = "Runs tests tagged with 'e2eTest'"
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
     useJUnitPlatform {
         includeTags("e2eTest")
     }
+    shouldRunAfter(tasks.named("test"))
 }

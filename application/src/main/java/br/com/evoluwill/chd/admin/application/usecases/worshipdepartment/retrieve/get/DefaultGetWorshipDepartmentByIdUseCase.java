@@ -2,6 +2,7 @@ package br.com.evoluwill.chd.admin.application.usecases.worshipdepartment.retrie
 
 import java.util.Objects;
 
+import br.com.evoluwill.chd.admin.application.usecases.worshipdepartment.WorshipDepartmentOutput;
 import br.com.evoluwill.chd.admin.domain.exceptions.NotFoundException;
 import br.com.evoluwill.chd.admin.domain.worshipdepartment.WorshipDepartment;
 import br.com.evoluwill.chd.admin.domain.worshipdepartment.WorshipDepartmentGateway;
@@ -20,6 +21,6 @@ public class DefaultGetWorshipDepartmentByIdUseCase extends GetWorshipDepartment
         final var worshipDepartmentId = WorshipDepartmentID.from(id);
         return this.worshipDepartmentGateway.findById(worshipDepartmentId)
                 .map(WorshipDepartmentOutput::from)
-                .orElseThrow(() -> NotFoundException.with(WorshipDepartment.class, worshipDepartmentId));
+                .orElseThrow(NotFoundException.supplier(WorshipDepartment.class, worshipDepartmentId));
     }
 }

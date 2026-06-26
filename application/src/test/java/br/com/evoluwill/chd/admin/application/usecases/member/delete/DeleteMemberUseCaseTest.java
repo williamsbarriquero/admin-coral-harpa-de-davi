@@ -5,20 +5,20 @@ import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.times;
 
-import java.time.LocalDate;
 import java.util.List;
 
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 
 import br.com.evoluwill.chd.admin.application.usecases.UseCaseTest;
-import br.com.evoluwill.chd.admin.domain.member.Member;
+import br.com.evoluwill.chd.admin.domain.fixture.TestIdsFixture;
+import br.com.evoluwill.chd.admin.domain.fixture.MemberFixture;
 import br.com.evoluwill.chd.admin.domain.member.MemberGateway;
-import br.com.evoluwill.chd.admin.domain.member.MemberID;
-import br.com.evoluwill.chd.admin.domain.member.MemberType;
+import br.com.evoluwill.chd.admin.domain.fixture.TestMessagesFixture;
 
 class DeleteMemberUseCaseTest extends UseCaseTest {
 
@@ -34,9 +34,9 @@ class DeleteMemberUseCaseTest extends UseCaseTest {
     }
 
     @Test
-    void givenAValidMemberId_whenCallsDeleteMember_shouldDeleteMember() {
-        final var aMember = Member.newMember("John Doe", "11999999999", LocalDate.of(1990, 1, 1), true,
-                MemberType.COMPONENT);
+    @DisplayName("Given a valid member id, when calls delete member, should delete member")
+    void testGivenAValidMemberIdWhenCallsDeleteMemberShouldDeleteMember() {
+        final var aMember = MemberFixture.newDefaultMember();
         final var expectedId = aMember.getId();
 
         doNothing()
@@ -48,8 +48,9 @@ class DeleteMemberUseCaseTest extends UseCaseTest {
     }
 
     @Test
-    void givenAnInvalidMemberId_whenCallsDeleteMember_shouldBeOk() {
-        final var expectedId = MemberID.from("123");
+    @DisplayName("Given an invalid member id, when calls delete member, should be ok")
+    void testGivenAnInvalidMemberIdWhenCallsDeleteMemberShouldBeOk() {
+        final var expectedId = TestIdsFixture.memberId();
 
         doNothing()
                 .when(memberGateway).deleteById(any());
@@ -60,11 +61,11 @@ class DeleteMemberUseCaseTest extends UseCaseTest {
     }
 
     @Test
-    void givenAValidMemberId_whenCallsDeleteMemberAndGatewayThrowsUnexpectedError_shouldReceiveException() {
-        final var aMember = Member.newMember("John Doe", "11999999999", LocalDate.of(1990, 1, 1), true,
-                MemberType.COMPONENT);
+    @DisplayName("Given a valid member id, when calls delete member and gateway throws unexpected error, should receive exception")
+    void testGivenAValidMemberIdWhenCallsDeleteMemberAndGatewayThrowsUnexpectedErrorShouldReceiveException() {
+        final var aMember = MemberFixture.newDefaultMember();
         final var expectedId = aMember.getId();
-        final var expectedErrorMessage = "Gateway error";
+        final var expectedErrorMessage = TestMessagesFixture.GATEWAY_ERROR;
 
         doThrow(new IllegalStateException(expectedErrorMessage))
                 .when(memberGateway).deleteById(any());

@@ -1,6 +1,7 @@
 package br.com.evoluwill.chd.admin.application.worshipdepartment.delete;
 
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
@@ -10,6 +11,8 @@ import br.com.evoluwill.chd.admin.domain.worshipdepartment.WorshipDepartment;
 import br.com.evoluwill.chd.admin.domain.worshipdepartment.WorshipDepartmentGateway;
 import br.com.evoluwill.chd.admin.domain.worshipdepartment.WorshipDepartmentID;
 import br.com.evoluwill.chd.admin.infrastructure.worshipdepartment.persistence.WorshipDepartmentRepository;
+import br.com.evoluwill.chd.admin.domain.fixture.WorshipDepartmentFixture;
+import br.com.evoluwill.chd.admin.domain.fixture.TestIdsFixture;
 
 @IntegrationTest
 class DeleteWorshipDepartmentUseCaseIT {
@@ -24,9 +27,10 @@ class DeleteWorshipDepartmentUseCaseIT {
     private WorshipDepartmentRepository worshipDepartmentRepository;
 
     @Test
-    void givenAValidWorshipDepartmentId_whenCallsDeleteWorshipDepartment_shouldDeleteWorshipDepartment() {
+    @DisplayName("Given a valid worship department id, when calls delete worship department, should delete worship department")
+    void testGivenAValidWorshipDepartmentIdWhenCallsDeleteWorshipDepartmentShouldDeleteWorshipDepartment() {
         final var aWorshipDepartment = worshipDepartmentGateway
-                .create(WorshipDepartment.newWorshipDepartment("Coral", true));
+                .create(WorshipDepartment.newWorshipDepartment(WorshipDepartmentFixture.NAME, true));
 
         final var expectedId = aWorshipDepartment.getId();
 
@@ -39,10 +43,11 @@ class DeleteWorshipDepartmentUseCaseIT {
     }
 
     @Test
-    void givenAnInvalidWorshipDepartmentId_whenCallsDeleteWorshipDepartment_shouldBeOk() {
-        worshipDepartmentGateway.create(WorshipDepartment.newWorshipDepartment("Coral", true));
+    @DisplayName("Given an invalid worship department id, when calls delete worship department, should be ok")
+    void testGivenAnInvalidWorshipDepartmentIdWhenCallsDeleteWorshipDepartmentShouldBeOk() {
+        worshipDepartmentGateway.create(WorshipDepartment.newWorshipDepartment(WorshipDepartmentFixture.NAME, true));
 
-        final var expectedId = WorshipDepartmentID.from("123");
+        final var expectedId = TestIdsFixture.worshipDepartmentId();
 
         Assertions.assertEquals(1, worshipDepartmentRepository.count());
 

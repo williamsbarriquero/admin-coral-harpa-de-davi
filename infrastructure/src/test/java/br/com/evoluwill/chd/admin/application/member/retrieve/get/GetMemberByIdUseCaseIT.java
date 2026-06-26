@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
@@ -17,6 +18,10 @@ import br.com.evoluwill.chd.admin.domain.member.MemberType;
 import br.com.evoluwill.chd.admin.domain.worshipdepartment.WorshipDepartment;
 import br.com.evoluwill.chd.admin.domain.worshipdepartment.WorshipDepartmentGateway;
 import br.com.evoluwill.chd.admin.domain.worshipdepartment.WorshipDepartmentID;
+import br.com.evoluwill.chd.admin.domain.fixture.MemberFixture;
+import br.com.evoluwill.chd.admin.domain.fixture.WorshipDepartmentFixture;
+import br.com.evoluwill.chd.admin.domain.fixture.TestIdsFixture;
+import br.com.evoluwill.chd.admin.domain.fixture.TestMessagesFixture;
 
 @IntegrationTest
 class GetMemberByIdUseCaseIT {
@@ -31,16 +36,17 @@ class GetMemberByIdUseCaseIT {
     private WorshipDepartmentGateway worshipDepartmentGateway;
 
     @Test
-    void givenAValidId_whenCallsGetMember_shouldReturnMember() {
+    @DisplayName("Given a valid id, when calls get member, should return member")
+    void testGivenAValidIdWhenCallsGetMemberShouldReturnMember() {
         // given
-        final var coral = worshipDepartmentGateway.create(WorshipDepartment.newWorshipDepartment("Coral", true));
+        final var coral = worshipDepartmentGateway.create(WorshipDepartment.newWorshipDepartment(WorshipDepartmentFixture.NAME, true));
 
         final var jovens = worshipDepartmentGateway
                 .create(WorshipDepartment.newWorshipDepartment("Jovens", true));
 
-        final var expectedName = "John Doe";
-        final var expectedPhone = "11999999999";
-        final var expectedBirthDate = LocalDate.of(1990, 1, 1);
+        final var expectedName = MemberFixture.NAME;
+        final var expectedPhone = MemberFixture.PHONE;
+        final var expectedBirthDate = MemberFixture.BIRTH_DATE;
         final var expectedIsActive = true;
         final var expectedMemberType = MemberType.COMPONENT;
         final var expectedWorshipDepartments = List.of(coral.getId(), jovens.getId());
@@ -67,11 +73,12 @@ class GetMemberByIdUseCaseIT {
     }
 
     @Test
-    void givenAValidId_whenCallsGetMemberAndDoesNotExists_shouldReturnNotFound() {
+    @DisplayName("Given a valid id, when calls get member and does not exists, should return not found")
+    void testGivenAValidIdWhenCallsGetMemberAndDoesNotExistsShouldReturnNotFound() {
         // given
-        final var expectedErrorMessage = "Member with ID 123 was not found";
+        final var expectedErrorMessage = TestMessagesFixture.memberNotFoundMessage();
 
-        final var expectedId = MemberID.from("123");
+        final var expectedId = TestIdsFixture.memberId();
 
         // when
         final var actualException = Assertions.assertThrows(NotFoundException.class, () -> {

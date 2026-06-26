@@ -11,25 +11,25 @@ import java.util.List;
 import java.util.Objects;
 
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 
 import br.com.evoluwill.chd.admin.application.usecases.UseCaseTest;
+import br.com.evoluwill.chd.admin.domain.fixture.TestIdsFixture;
+import br.com.evoluwill.chd.admin.domain.fixture.MemberFixture;
 import br.com.evoluwill.chd.admin.domain.exceptions.NotificationException;
 import br.com.evoluwill.chd.admin.domain.member.MemberGateway;
 import br.com.evoluwill.chd.admin.domain.member.MemberType;
 import br.com.evoluwill.chd.admin.domain.worshipdepartment.WorshipDepartmentGateway;
 import br.com.evoluwill.chd.admin.domain.worshipdepartment.WorshipDepartmentID;
+import br.com.evoluwill.chd.admin.domain.fixture.ValidationFixture;
 
 class CreateMemberUseCaseTest extends UseCaseTest {
 
-        private static final String VALID_NAME = "John Doe";
-        private static final String VALID_PHONE = "11999999999";
-        private static final LocalDate VALID_BIRTH_DATE = LocalDate.of(1990, 1, 1);
-        private static final MemberType VALID_MEMBER_TYPE = MemberType.COMPONENT;
-
+                
         @InjectMocks
         private DefaultCreateMemberUseCase useCase;
 
@@ -45,12 +45,13 @@ class CreateMemberUseCaseTest extends UseCaseTest {
         }
 
         @Test
-        void givenAValidCommand_whenCallsCreateMember_shouldReturnMemberId() {
-                final var expectedName = VALID_NAME;
-                final var expectedPhone = VALID_PHONE;
-                final var expectedBirthDate = VALID_BIRTH_DATE;
+        @DisplayName("Given a valid command, when calls create member, should return member id")
+        void testGivenAValidCommandWhenCallsCreateMemberShouldReturnMemberId() {
+                final var expectedName = MemberFixture.NAME;
+                final var expectedPhone = MemberFixture.PHONE;
+                final var expectedBirthDate = MemberFixture.BIRTH_DATE;
                 final var expectedIsActive = true;
-                final var expectedMemberType = VALID_MEMBER_TYPE;
+                final var expectedMemberType = MemberFixture.DEFAULT_TYPE;
                 final var expectedWorshipDepartments = List.<String>of();
 
                 final var aCommand = CreateMemberCommand.with(
@@ -84,15 +85,16 @@ class CreateMemberUseCaseTest extends UseCaseTest {
         }
 
         @Test
-        void givenAValidCommandWithWorshipDepartments_whenCallsCreateMember_shouldReturnMemberId() {
-                final var expectedName = VALID_NAME;
-                final var expectedPhone = VALID_PHONE;
-                final var expectedBirthDate = VALID_BIRTH_DATE;
+        @DisplayName("Given a valid command with worship departments, when calls create member, should return member id")
+        void testGivenAValidCommandWithWorshipDepartmentsWhenCallsCreateMemberShouldReturnMemberId() {
+                final var expectedName = MemberFixture.NAME;
+                final var expectedPhone = MemberFixture.PHONE;
+                final var expectedBirthDate = MemberFixture.BIRTH_DATE;
                 final var expectedIsActive = true;
-                final var expectedMemberType = VALID_MEMBER_TYPE;
+                final var expectedMemberType = MemberFixture.DEFAULT_TYPE;
                 final var expectedWorshipDepartments = List.of(
-                                WorshipDepartmentID.from("123"),
-                                WorshipDepartmentID.from("456"));
+                                TestIdsFixture.worshipDepartmentId(),
+                                TestIdsFixture.worshipDepartmentId(TestIdsFixture.SECOND_ID));
 
                 final var aCommand = CreateMemberCommand.with(
                                 expectedName,
@@ -126,12 +128,13 @@ class CreateMemberUseCaseTest extends UseCaseTest {
         }
 
         @Test
-        void givenAValidCommandWithInactiveMember_whenCallsCreateMember_shouldReturnMemberId() {
-                final var expectedName = VALID_NAME;
-                final var expectedPhone = VALID_PHONE;
-                final var expectedBirthDate = VALID_BIRTH_DATE;
+        @DisplayName("Given a valid command with inactive member, when calls create member, should return member id")
+        void testGivenAValidCommandWithInactiveMemberWhenCallsCreateMemberShouldReturnMemberId() {
+                final var expectedName = MemberFixture.NAME;
+                final var expectedPhone = MemberFixture.PHONE;
+                final var expectedBirthDate = MemberFixture.BIRTH_DATE;
                 final var expectedIsActive = false;
-                final var expectedMemberType = VALID_MEMBER_TYPE;
+                final var expectedMemberType = MemberFixture.DEFAULT_TYPE;
 
                 final var aCommand = CreateMemberCommand.with(
                                 expectedName,
@@ -155,16 +158,17 @@ class CreateMemberUseCaseTest extends UseCaseTest {
         }
 
         @Test
-        void givenAnInvalidEmptyName_whenCallsCreateMember_shouldReturnDomainException() {
-                final var expectedErrorMessage = "'name' should not be empty";
+        @DisplayName("Given an invalid empty name, when calls create member, should return domain exception")
+        void testGivenAnInvalidEmptyNameWhenCallsCreateMemberShouldReturnDomainException() {
+                final var expectedErrorMessage = ValidationFixture.NAME_EMPTY;
                 final var expectedErrorCount = 1;
 
                 final var aCommand = CreateMemberCommand.with(
                                 " ",
                                 true,
-                                VALID_PHONE,
-                                VALID_BIRTH_DATE,
-                                VALID_MEMBER_TYPE,
+                                MemberFixture.PHONE,
+                                MemberFixture.BIRTH_DATE,
+                                MemberFixture.DEFAULT_TYPE,
                                 List.of());
 
                 final var actualException = Assertions.assertThrows(NotificationException.class, () -> {
@@ -179,16 +183,17 @@ class CreateMemberUseCaseTest extends UseCaseTest {
         }
 
         @Test
-        void givenAnInvalidNullName_whenCallsCreateMember_shouldReturnDomainException() {
-                final var expectedErrorMessage = "'name' should not be null";
+        @DisplayName("Given an invalid null name, when calls create member, should return domain exception")
+        void testGivenAnInvalidNullNameWhenCallsCreateMemberShouldReturnDomainException() {
+                final var expectedErrorMessage = ValidationFixture.NAME_NULL;
                 final var expectedErrorCount = 1;
 
                 final var aCommand = CreateMemberCommand.with(
                                 null,
                                 true,
-                                VALID_PHONE,
-                                VALID_BIRTH_DATE,
-                                VALID_MEMBER_TYPE,
+                                MemberFixture.PHONE,
+                                MemberFixture.BIRTH_DATE,
+                                MemberFixture.DEFAULT_TYPE,
                                 List.of());
 
                 final var actualException = Assertions.assertThrows(NotificationException.class, () -> {
@@ -203,16 +208,17 @@ class CreateMemberUseCaseTest extends UseCaseTest {
         }
 
         @Test
-        void givenAnInvalidNullPhone_whenCallsCreateMember_shouldReturnDomainException() {
+        @DisplayName("Given an invalid null phone, when calls create member, should return domain exception")
+        void testGivenAnInvalidNullPhoneWhenCallsCreateMemberShouldReturnDomainException() {
                 final var expectedErrorMessage = "'phone' should not be null";
                 final var expectedErrorCount = 1;
 
                 final var aCommand = CreateMemberCommand.with(
-                                VALID_NAME,
+                                MemberFixture.NAME,
                                 true,
                                 null,
-                                VALID_BIRTH_DATE,
-                                VALID_MEMBER_TYPE,
+                                MemberFixture.BIRTH_DATE,
+                                MemberFixture.DEFAULT_TYPE,
                                 List.of());
 
                 final var actualException = Assertions.assertThrows(NotificationException.class, () -> {
@@ -227,16 +233,17 @@ class CreateMemberUseCaseTest extends UseCaseTest {
         }
 
         @Test
-        void givenAnInvalidEmptyPhone_whenCallsCreateMember_shouldReturnDomainException() {
+        @DisplayName("Given an invalid empty phone, when calls create member, should return domain exception")
+        void testGivenAnInvalidEmptyPhoneWhenCallsCreateMemberShouldReturnDomainException() {
                 final var expectedErrorMessage = "'phone' should not be empty";
                 final var expectedErrorCount = 1;
 
                 final var aCommand = CreateMemberCommand.with(
-                                VALID_NAME,
+                                MemberFixture.NAME,
                                 true,
                                 " ",
-                                VALID_BIRTH_DATE,
-                                VALID_MEMBER_TYPE,
+                                MemberFixture.BIRTH_DATE,
+                                MemberFixture.DEFAULT_TYPE,
                                 List.of());
 
                 final var actualException = Assertions.assertThrows(NotificationException.class, () -> {
@@ -251,16 +258,17 @@ class CreateMemberUseCaseTest extends UseCaseTest {
         }
 
         @Test
-        void givenAnInvalidNullBirthDate_whenCallsCreateMember_shouldReturnDomainException() {
+        @DisplayName("Given an invalid null birth date, when calls create member, should return domain exception")
+        void testGivenAnInvalidNullBirthDateWhenCallsCreateMemberShouldReturnDomainException() {
                 final var expectedErrorMessage = "'birthDate' should not be null";
                 final var expectedErrorCount = 1;
 
                 final var aCommand = CreateMemberCommand.with(
-                                VALID_NAME,
+                                MemberFixture.NAME,
                                 true,
-                                VALID_PHONE,
+                                MemberFixture.PHONE,
                                 null,
-                                VALID_MEMBER_TYPE,
+                                MemberFixture.DEFAULT_TYPE,
                                 List.of());
 
                 final var actualException = Assertions.assertThrows(NotificationException.class, () -> {
@@ -275,16 +283,17 @@ class CreateMemberUseCaseTest extends UseCaseTest {
         }
 
         @Test
-        void givenAnInvalidFutureBirthDate_whenCallsCreateMember_shouldReturnDomainException() {
+        @DisplayName("Given an invalid future birth date, when calls create member, should return domain exception")
+        void testGivenAnInvalidFutureBirthDateWhenCallsCreateMemberShouldReturnDomainException() {
                 final var expectedErrorMessage = "'birthDate' should not be in the future";
                 final var expectedErrorCount = 1;
 
                 final var aCommand = CreateMemberCommand.with(
-                                VALID_NAME,
+                                MemberFixture.NAME,
                                 true,
-                                VALID_PHONE,
+                                MemberFixture.PHONE,
                                 LocalDate.now().plusDays(1),
-                                VALID_MEMBER_TYPE,
+                                MemberFixture.DEFAULT_TYPE,
                                 List.of());
 
                 final var actualException = Assertions.assertThrows(NotificationException.class, () -> {
@@ -299,9 +308,10 @@ class CreateMemberUseCaseTest extends UseCaseTest {
         }
 
         @Test
-        void givenAValidCommand_whenCallsCreateMemberAndSomeWorshipDepartmentsDoNotExist_shouldReturnDomainException() {
-                final var louvor = WorshipDepartmentID.from("123");
-                final var infantil = WorshipDepartmentID.from("456");
+        @DisplayName("Given a valid command, when calls create member and some worship departments do not exist, should return domain exception")
+        void testGivenAValidCommandWhenCallsCreateMemberAndSomeWorshipDepartmentsDoNotExistShouldReturnDomainException() {
+                final var louvor = TestIdsFixture.worshipDepartmentId();
+                final var infantil = TestIdsFixture.worshipDepartmentId(TestIdsFixture.SECOND_ID);
                 final var jovens = WorshipDepartmentID.from("789");
 
                 final var expectedWorshipDepartments = List.of(louvor, infantil, jovens);
@@ -312,11 +322,11 @@ class CreateMemberUseCaseTest extends UseCaseTest {
                                 .thenReturn(List.of(louvor));
 
                 final var aCommand = CreateMemberCommand.with(
-                                VALID_NAME,
+                                MemberFixture.NAME,
                                 true,
-                                VALID_PHONE,
-                                VALID_BIRTH_DATE,
-                                VALID_MEMBER_TYPE,
+                                MemberFixture.PHONE,
+                                MemberFixture.BIRTH_DATE,
+                                MemberFixture.DEFAULT_TYPE,
                                 asString(expectedWorshipDepartments));
 
                 final var actualException = Assertions.assertThrows(NotificationException.class, () -> {
@@ -331,14 +341,15 @@ class CreateMemberUseCaseTest extends UseCaseTest {
         }
 
         @Test
-        void givenAnInvalidName_whenCallsCreateMemberAndSomeWorshipDepartmentsDoNotExist_shouldReturnDomainException() {
-                final var louvor = WorshipDepartmentID.from("123");
-                final var infantil = WorshipDepartmentID.from("456");
+        @DisplayName("Given an invalid name, when calls create member and some worship departments do not exist, should return domain exception")
+        void testGivenAnInvalidNameWhenCallsCreateMemberAndSomeWorshipDepartmentsDoNotExistShouldReturnDomainException() {
+                final var louvor = TestIdsFixture.worshipDepartmentId();
+                final var infantil = TestIdsFixture.worshipDepartmentId(TestIdsFixture.SECOND_ID);
                 final var jovens = WorshipDepartmentID.from("789");
 
                 final var expectedWorshipDepartments = List.of(louvor, infantil, jovens);
                 final var expectedErrorMessageOne = "Some categories could not be found: 456, 789";
-                final var expectedErrorMessageTwo = "'name' should not be empty";
+                final var expectedErrorMessageTwo = ValidationFixture.NAME_EMPTY;
                 final var expectedErrorCount = 2;
 
                 when(worshipDepartmentGateway.existsByIds(any()))
@@ -347,9 +358,9 @@ class CreateMemberUseCaseTest extends UseCaseTest {
                 final var aCommand = CreateMemberCommand.with(
                                 " ",
                                 true,
-                                VALID_PHONE,
-                                VALID_BIRTH_DATE,
-                                VALID_MEMBER_TYPE,
+                                MemberFixture.PHONE,
+                                MemberFixture.BIRTH_DATE,
+                                MemberFixture.DEFAULT_TYPE,
                                 asString(expectedWorshipDepartments));
 
                 final var actualException = Assertions.assertThrows(NotificationException.class, () -> {

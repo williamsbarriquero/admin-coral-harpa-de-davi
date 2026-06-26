@@ -1,10 +1,7 @@
 package br.com.evoluwill.chd.admin.application.usecases.worshipdepartment.update;
 
 import java.util.Objects;
-import java.util.function.Supplier;
 
-import br.com.evoluwill.chd.admin.domain.Identifier;
-import br.com.evoluwill.chd.admin.domain.exceptions.DomainException;
 import br.com.evoluwill.chd.admin.domain.exceptions.NotFoundException;
 import br.com.evoluwill.chd.admin.domain.exceptions.NotificationException;
 import br.com.evoluwill.chd.admin.domain.validation.handler.Notification;
@@ -27,7 +24,7 @@ public class DefaultUpdateWorshipDepartmentUseCase extends UpdateWorshipDepartme
         final var isActive = command.isActive();
 
         final var worshipDepartment = this.worshipDepartmentGateway.findById(id)
-                .orElseThrow(notFound(id));
+                .orElseThrow(NotFoundException.supplier(WorshipDepartment.class, id));
 
         final var notification = Notification.create();
         notification.validate(() -> worshipDepartment.update(name, isActive));
@@ -38,9 +35,5 @@ public class DefaultUpdateWorshipDepartmentUseCase extends UpdateWorshipDepartme
         }
 
         return UpdateWorshipDepartmentOutput.from(this.worshipDepartmentGateway.update(worshipDepartment));
-    }
-
-    private Supplier<DomainException> notFound(final Identifier identifier) {
-        return () -> NotFoundException.with(WorshipDepartment.class, identifier);
     }
 }

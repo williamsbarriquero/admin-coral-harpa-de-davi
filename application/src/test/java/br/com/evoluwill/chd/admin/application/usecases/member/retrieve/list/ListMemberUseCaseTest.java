@@ -9,17 +9,22 @@ import java.time.LocalDate;
 import java.util.List;
 
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 
 import br.com.evoluwill.chd.admin.application.usecases.UseCaseTest;
+import br.com.evoluwill.chd.admin.application.usecases.member.MemberOutput;
+import br.com.evoluwill.chd.admin.domain.fixture.MemberFixture;
 import br.com.evoluwill.chd.admin.domain.member.Member;
 import br.com.evoluwill.chd.admin.domain.member.MemberGateway;
 import br.com.evoluwill.chd.admin.domain.member.MemberType;
 import br.com.evoluwill.chd.admin.domain.pagination.Pagination;
 import br.com.evoluwill.chd.admin.domain.pagination.SearchQuery;
+import br.com.evoluwill.chd.admin.domain.fixture.TestMessagesFixture;
+import br.com.evoluwill.chd.admin.domain.fixture.PaginationFixture;
 
 class ListMemberUseCaseTest extends UseCaseTest {
 
@@ -35,30 +40,26 @@ class ListMemberUseCaseTest extends UseCaseTest {
     }
 
     @Test
-    void givenAValidQuery_whenCallsListMember_shouldReturnMembers() {
+    @DisplayName("Given a valid query, when calls list member, should return members")
+    void testGivenAValidQueryWhenCallsListMemberShouldReturnMembers() {
         final var members = List.of(
+                MemberFixture.newDefaultMember(),
                 Member.newMember(
-                        "John Doe",
-                        "11999999999",
-                        LocalDate.of(1990, 1, 1),
-                        true,
-                        MemberType.COMPONENT),
-                Member.newMember(
-                        "Jane Doe",
-                        "11888888888",
-                        LocalDate.of(1985, 5, 20),
+                        MemberFixture.ALT_NAME,
+                        MemberFixture.ALT_PHONE,
+                        MemberFixture.ALT_BIRTH_DATE,
                         true,
                         MemberType.LEADER));
 
-        final var expectedPage = 0;
-        final var expectedPerPage = 10;
-        final var expectedTerms = "Jo";
+        final var expectedPage = PaginationFixture.DEFAULT_PAGE;
+        final var expectedPerPage = PaginationFixture.DEFAULT_PER_PAGE;
+        final var expectedTerms = PaginationFixture.SEARCH_JO;
         final var expectedSort = "createdAt";
-        final var expectedDirection = "asc";
+        final var expectedDirection = PaginationFixture.DIRECTION_ASC;
         final var expectedTotal = 2;
 
         final var expectedItems = members.stream()
-                .map(MemberListOutput::from)
+                .map(MemberOutput::from)
                 .toList();
 
         final var expectedPagination = new Pagination<>(
@@ -84,16 +85,17 @@ class ListMemberUseCaseTest extends UseCaseTest {
     }
 
     @Test
-    void givenAValidQuery_whenCallsListMemberAndResultIsEmpty_shouldReturnMembers() {
+    @DisplayName("Given a valid query, when calls list member and result is empty, should return members")
+    void testGivenAValidQueryWhenCallsListMemberAndResultIsEmptyShouldReturnMembers() {
         final var members = List.<Member>of();
 
-        final var expectedPage = 0;
-        final var expectedPerPage = 10;
-        final var expectedTerms = "Jo";
+        final var expectedPage = PaginationFixture.DEFAULT_PAGE;
+        final var expectedPerPage = PaginationFixture.DEFAULT_PER_PAGE;
+        final var expectedTerms = PaginationFixture.SEARCH_JO;
         final var expectedSort = "createdAt";
-        final var expectedDirection = "asc";
+        final var expectedDirection = PaginationFixture.DIRECTION_ASC;
         final var expectedTotal = 0;
-        final var expectedItems = List.<MemberListOutput>of();
+        final var expectedItems = List.<MemberOutput>of();
 
         final var expectedPagination = new Pagination<>(
                 expectedPage,
@@ -118,13 +120,14 @@ class ListMemberUseCaseTest extends UseCaseTest {
     }
 
     @Test
-    void givenAValidQuery_whenCallsListMemberAndGatewayThrowsRandomError_shouldReturnException() {
-        final var expectedPage = 0;
-        final var expectedPerPage = 10;
-        final var expectedTerms = "Jo";
+    @DisplayName("Given a valid query, when calls list member and gateway throws random error, should return exception")
+    void testGivenAValidQueryWhenCallsListMemberAndGatewayThrowsRandomErrorShouldReturnException() {
+        final var expectedPage = PaginationFixture.DEFAULT_PAGE;
+        final var expectedPerPage = PaginationFixture.DEFAULT_PER_PAGE;
+        final var expectedTerms = PaginationFixture.SEARCH_JO;
         final var expectedSort = "createdAt";
-        final var expectedDirection = "asc";
-        final var expectedErrorMessage = "Gateway error";
+        final var expectedDirection = PaginationFixture.DIRECTION_ASC;
+        final var expectedErrorMessage = TestMessagesFixture.GATEWAY_ERROR;
 
         when(memberGateway.findAll(any()))
                 .thenThrow(new IllegalStateException(expectedErrorMessage));

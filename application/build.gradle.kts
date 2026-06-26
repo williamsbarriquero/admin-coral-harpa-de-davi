@@ -1,6 +1,7 @@
 plugins {
     id("java-conventions")
     `java-library`
+    `java-test-fixtures`
 }
 
 group = "tech.willeei.admin.catalogo.application"
@@ -14,5 +15,6 @@ dependencies {
         }
     }
 
-    testImplementation(project(path = ":domain", configuration = "testClasses"))
+    testImplementation(testFixtures(project(":domain")))
+    testFixturesApi(testFixtures(project(":domain")))
 }

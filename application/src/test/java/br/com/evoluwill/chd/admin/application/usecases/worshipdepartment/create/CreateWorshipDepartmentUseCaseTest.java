@@ -10,18 +10,20 @@ import java.util.List;
 import java.util.Objects;
 
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 
 import br.com.evoluwill.chd.admin.application.usecases.UseCaseTest;
+import br.com.evoluwill.chd.admin.domain.fixture.WorshipDepartmentFixture;
 import br.com.evoluwill.chd.admin.domain.exceptions.NotificationException;
 import br.com.evoluwill.chd.admin.domain.worshipdepartment.WorshipDepartmentGateway;
+import br.com.evoluwill.chd.admin.domain.fixture.ValidationFixture;
 
 class CreateWorshipDepartmentUseCaseTest extends UseCaseTest {
 
-    private static final String VALID_NAME = "Louvor";
 
     @InjectMocks
     private DefaultCreateWorshipDepartmentUseCase useCase;
@@ -35,8 +37,9 @@ class CreateWorshipDepartmentUseCaseTest extends UseCaseTest {
     }
 
     @Test
-    void givenAValidCommand_whenCallsCreateWorshipDepartment_shouldReturnWorshipDepartmentId() {
-        final var expectedName = VALID_NAME;
+    @DisplayName("Given a valid command, when calls create worship department, should return worship department id")
+    void testGivenAValidCommandWhenCallsCreateWorshipDepartmentShouldReturnWorshipDepartmentId() {
+        final var expectedName = WorshipDepartmentFixture.NAME_LOUVOR;
         final var expectedIsActive = true;
 
         final var aCommand = CreateWorshipDepartmentCommand.with(expectedName, expectedIsActive);
@@ -59,8 +62,9 @@ class CreateWorshipDepartmentUseCaseTest extends UseCaseTest {
     }
 
     @Test
-    void givenAValidCommandWithInactiveWorshipDepartment_whenCallsCreateWorshipDepartment_shouldReturnWorshipDepartmentId() {
-        final var expectedName = VALID_NAME;
+    @DisplayName("Given a valid command with inactive worship department, when calls create worship department, should return worship department id")
+    void testGivenAValidCommandWithInactiveWorshipDepartmentWhenCallsCreateWorshipDepartmentShouldReturnWorshipDepartmentId() {
+        final var expectedName = WorshipDepartmentFixture.NAME_LOUVOR;
         final var expectedIsActive = false;
 
         final var aCommand = CreateWorshipDepartmentCommand.with(expectedName, expectedIsActive);
@@ -79,8 +83,9 @@ class CreateWorshipDepartmentUseCaseTest extends UseCaseTest {
     }
 
     @Test
-    void givenAnInvalidEmptyName_whenCallsCreateWorshipDepartment_shouldReturnDomainException() {
-        final var expectedErrorMessage = "'name' should not be empty";
+    @DisplayName("Given an invalid empty name, when calls create worship department, should return domain exception")
+    void testGivenAnInvalidEmptyNameWhenCallsCreateWorshipDepartmentShouldReturnDomainException() {
+        final var expectedErrorMessage = ValidationFixture.NAME_EMPTY;
         final var expectedErrorCount = 1;
 
         final var aCommand = CreateWorshipDepartmentCommand.with(" ", true);
@@ -96,7 +101,8 @@ class CreateWorshipDepartmentUseCaseTest extends UseCaseTest {
     }
 
     @Test
-    void givenAnInvalidNameShorterThanMinimum_whenCallsCreateWorshipDepartment_shouldReturnDomainException() {
+    @DisplayName("Given an invalid name shorter than minimum, when calls create worship department, should return domain exception")
+    void testGivenAnInvalidNameShorterThanMinimumWhenCallsCreateWorshipDepartmentShouldReturnDomainException() {
         final var expectedErrorMessage = "'name' must be between 3 and 50 characters";
         final var expectedErrorCount = 1;
 
@@ -113,7 +119,8 @@ class CreateWorshipDepartmentUseCaseTest extends UseCaseTest {
     }
 
     @Test
-    void givenAnInvalidNameLongerThanMaximum_whenCallsCreateWorshipDepartment_shouldReturnDomainException() {
+    @DisplayName("Given an invalid name longer than maximum, when calls create worship department, should return domain exception")
+    void testGivenAnInvalidNameLongerThanMaximumWhenCallsCreateWorshipDepartmentShouldReturnDomainException() {
         final var expectedErrorMessage = "'name' must be between 3 and 50 characters";
         final var expectedErrorCount = 1;
 
@@ -130,8 +137,9 @@ class CreateWorshipDepartmentUseCaseTest extends UseCaseTest {
     }
 
     @Test
-    void givenAnInvalidNullName_whenCallsCreateWorshipDepartment_shouldReturnDomainException() {
-        final var expectedErrorMessage = "'name' should not be null";
+    @DisplayName("Given an invalid null name, when calls create worship department, should return domain exception")
+    void testGivenAnInvalidNullNameWhenCallsCreateWorshipDepartmentShouldReturnDomainException() {
+        final var expectedErrorMessage = ValidationFixture.NAME_NULL;
         final var expectedErrorCount = 1;
 
         final var aCommand = CreateWorshipDepartmentCommand.with(null, true);

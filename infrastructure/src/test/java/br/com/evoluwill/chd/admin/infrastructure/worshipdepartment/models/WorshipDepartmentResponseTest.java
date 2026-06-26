@@ -4,10 +4,13 @@ import java.time.Instant;
 
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.json.JacksonTester;
 
 import br.com.evoluwill.chd.admin.JacksonTest;
+import br.com.evoluwill.chd.admin.domain.fixture.WorshipDepartmentFixture;
+import br.com.evoluwill.chd.admin.domain.fixture.TestIdsFixture;
 
 @JacksonTest
 class WorshipDepartmentResponseTest {
@@ -16,9 +19,10 @@ class WorshipDepartmentResponseTest {
     private JacksonTester<WorshipDepartmentResponse> json;
 
     @Test
+    @DisplayName("should marshall to JSON")
     void testMarshall() throws Exception {
-        final var expectedId = "123";
-        final var expectedName = "Coral";
+        final var expectedId = TestIdsFixture.FIXED_ID;
+        final var expectedName = WorshipDepartmentFixture.NAME;
         final var expectedIsActive = false;
         final var expectedCreatedAt = Instant.now();
         final var expectedUpdatedAt = Instant.now();
@@ -44,9 +48,10 @@ class WorshipDepartmentResponseTest {
     }
 
     @Test
+    @DisplayName("should unmarshall from JSON")
     void testUnmarshall() throws Exception {
-        final var expectedId = "123";
-        final var expectedName = "Coral";
+        final var expectedId = TestIdsFixture.FIXED_ID;
+        final var expectedName = WorshipDepartmentFixture.NAME;
         final var expectedIsActive = false;
         final var expectedCreatedAt = Instant.now();
         final var expectedUpdatedAt = Instant.now();

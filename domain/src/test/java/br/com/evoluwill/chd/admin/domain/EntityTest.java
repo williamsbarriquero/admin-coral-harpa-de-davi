@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import br.com.evoluwill.chd.admin.domain.event.DomainEvent;
@@ -17,7 +18,8 @@ import br.com.evoluwill.chd.admin.domain.validation.ValidationHandler;
 public class EntityTest extends UnitTest {
 
     @Test
-    void givenNullAsEvents_whenInstantiate_shouldBeOk() {
+    @DisplayName("Given null as events, when instantiate, should be ok")
+    void testGivenNullAsEventsWhenInstantiateShouldBeOk() {
 
         // given
         final List<DomainEvent> events = null;
@@ -31,7 +33,8 @@ public class EntityTest extends UnitTest {
     }
 
     @Test
-    void givenDomainEvents_whenPassInConstructor_shouldCreateADefensiveClone() {
+    @DisplayName("Given domain events, when pass in constructor, should create a defensive clone")
+    void testGivenDomainEventsWhenPassInConstructorShouldCreateADefensiveClone() {
 
         // given
         final List<DomainEvent> events = new ArrayList<>();
@@ -53,7 +56,8 @@ public class EntityTest extends UnitTest {
     }
 
     @Test
-    void givenEmptyDomainEvents_whenCallsRegisterEvent_shouldAddEventToList() {
+    @DisplayName("Given empty domain events, when calls register event, should add event to list")
+    void testGivenEmptyDomainEventsWhenCallsRegisterEventShouldAddEventToList() {
 
         // given
         final var expectedEvents = 1;
@@ -68,7 +72,8 @@ public class EntityTest extends UnitTest {
     }
 
     @Test
-    void givenAFewDomainEvents_whenCallsPublishEvents_shouldCallPublisherAndClearTheList() {
+    @DisplayName("Given a few domain events, when calls publish events, should call publisher and clear the list")
+    void testGivenAFewDomainEventsWhenCallsPublishEventsShouldCallPublisherAndClearTheList() {
 
         // given
         final var expectedEvents = 0;

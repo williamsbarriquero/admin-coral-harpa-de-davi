@@ -6,23 +6,23 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import br.com.evoluwill.chd.admin.domain.UnitTest;
 import br.com.evoluwill.chd.admin.domain.exceptions.NotificationException;
+import br.com.evoluwill.chd.admin.domain.fixture.MemberFixture;
 import br.com.evoluwill.chd.admin.domain.worshipdepartment.WorshipDepartmentID;
+import br.com.evoluwill.chd.admin.domain.fixture.ValidationFixture;
 
 public class MemberTest extends UnitTest {
 
-    private static final String VALID_NAME = "John Doe";
-    private static final String VALID_PHONE = "11999999999";
-    private static final LocalDate VALID_BIRTH_DATE = LocalDate.of(1990, 1, 1);
-
     @Test
-    void givenValidParams_whenCallNewMember_shouldInstantiateAMember() {
-        final var expectedName = VALID_NAME;
-        final var expectedPhone = VALID_PHONE;
-        final var expectedBirthDate = VALID_BIRTH_DATE;
+    @DisplayName("Given valid params, when call new member, should instantiate a member")
+    void testGivenValidParamsWhenCallNewMemberShouldInstantiateAMember() {
+        final var expectedName = MemberFixture.NAME;
+        final var expectedPhone = MemberFixture.PHONE;
+        final var expectedBirthDate = MemberFixture.BIRTH_DATE;
         final var expectedIsActive = true;
         final var expectedMemberType = MemberType.LEADER;
         final var expectedWorshipDepartments = 0;
@@ -48,10 +48,11 @@ public class MemberTest extends UnitTest {
     }
 
     @Test
-    void givenValidParamsWithInactive_whenCallNewMember_shouldInstantiateAMember() {
-        final var expectedName = VALID_NAME;
-        final var expectedPhone = VALID_PHONE;
-        final var expectedBirthDate = VALID_BIRTH_DATE;
+    @DisplayName("Given valid params with inactive, when call new member, should instantiate a member")
+    void testGivenValidParamsWithInactiveWhenCallNewMemberShouldInstantiateAMember() {
+        final var expectedName = MemberFixture.NAME;
+        final var expectedPhone = MemberFixture.PHONE;
+        final var expectedBirthDate = MemberFixture.BIRTH_DATE;
         final var expectedIsActive = false;
         final var expectedMemberType = MemberType.COMPONENT;
         final var expectedWorshipDepartments = 0;
@@ -77,10 +78,11 @@ public class MemberTest extends UnitTest {
     }
 
     @Test
-    void givenNullMemberType_whenCallNewMember_shouldInstantiateAMemberWithDefaultType() {
-        final var expectedName = VALID_NAME;
-        final var expectedPhone = VALID_PHONE;
-        final var expectedBirthDate = VALID_BIRTH_DATE;
+    @DisplayName("Given null member type, when call new member, should instantiate a member with default type")
+    void testGivenNullMemberTypeWhenCallNewMemberShouldInstantiateAMemberWithDefaultType() {
+        final var expectedName = MemberFixture.NAME;
+        final var expectedPhone = MemberFixture.PHONE;
+        final var expectedBirthDate = MemberFixture.BIRTH_DATE;
         final var expectedIsActive = true;
         final var expectedMemberType = MemberType.COMPONENT;
 
@@ -104,13 +106,14 @@ public class MemberTest extends UnitTest {
     }
 
     @Test
-    void givenInvalidNullName_whenCallNewMemberAndValidate_shouldReceiveAError() {
+    @DisplayName("Given invalid null name, when call new member and validate, should receive a error")
+    void testGivenInvalidNullNameWhenCallNewMemberAndValidateShouldReceiveAError() {
         final String expectedName = null;
         final var expectedErrorCount = 1;
-        final var expectedErrorMessage = "'name' should not be null";
+        final var expectedErrorMessage = ValidationFixture.NAME_NULL;
 
         final var actualException = Assertions.assertThrows(NotificationException.class, () -> {
-            Member.newMember(expectedName, VALID_PHONE, VALID_BIRTH_DATE, true, MemberType.COMPONENT);
+            Member.newMember(expectedName, MemberFixture.PHONE, MemberFixture.BIRTH_DATE, true, MemberType.COMPONENT);
         });
 
         Assertions.assertEquals(expectedErrorCount, actualException.getErrors().size());
@@ -118,13 +121,14 @@ public class MemberTest extends UnitTest {
     }
 
     @Test
-    void givenInvalidEmptyName_whenCallNewMemberAndValidate_shouldReceiveAError() {
+    @DisplayName("Given invalid empty name, when call new member and validate, should receive a error")
+    void testGivenInvalidEmptyNameWhenCallNewMemberAndValidateShouldReceiveAError() {
         final var expectedName = " ";
         final var expectedErrorCount = 1;
-        final var expectedErrorMessage = "'name' should not be empty";
+        final var expectedErrorMessage = ValidationFixture.NAME_EMPTY;
 
         final var actualException = Assertions.assertThrows(NotificationException.class, () -> {
-            Member.newMember(expectedName, VALID_PHONE, VALID_BIRTH_DATE, true, MemberType.COMPONENT);
+            Member.newMember(expectedName, MemberFixture.PHONE, MemberFixture.BIRTH_DATE, true, MemberType.COMPONENT);
         });
 
         Assertions.assertEquals(expectedErrorCount, actualException.getErrors().size());
@@ -132,13 +136,14 @@ public class MemberTest extends UnitTest {
     }
 
     @Test
-    void givenInvalidNameWithLengthLessThanMinimum_whenCallNewMemberAndValidate_shouldReceiveAError() {
+    @DisplayName("Given invalid name with length less than minimum, when call new member and validate, should receive a error")
+    void testGivenInvalidNameWithLengthLessThanMinimumWhenCallNewMemberAndValidateShouldReceiveAError() {
         final var expectedName = "ab";
         final var expectedErrorCount = 1;
         final var expectedErrorMessage = "'name' must be between 3 and 255 characters";
 
         final var actualException = Assertions.assertThrows(NotificationException.class, () -> {
-            Member.newMember(expectedName, VALID_PHONE, VALID_BIRTH_DATE, true, MemberType.COMPONENT);
+            Member.newMember(expectedName, MemberFixture.PHONE, MemberFixture.BIRTH_DATE, true, MemberType.COMPONENT);
         });
 
         Assertions.assertEquals(expectedErrorCount, actualException.getErrors().size());
@@ -146,7 +151,8 @@ public class MemberTest extends UnitTest {
     }
 
     @Test
-    void givenInvalidNameWithLengthGreaterThan255_whenCallNewMemberAndValidate_shouldReceiveAError() {
+    @DisplayName("Given invalid name with length greater than255, when call new member and validate, should receive a error")
+    void testGivenInvalidNameWithLengthGreaterThan255WhenCallNewMemberAndValidateShouldReceiveAError() {
         final var expectedName = """
                 Gostaria de enfatizar que o consenso sobre a necessidade de qualificação auxilia a preparação e a
                 composição das posturas dos órgãos dirigentes com relação às suas atribuições.
@@ -157,7 +163,7 @@ public class MemberTest extends UnitTest {
         final var expectedErrorMessage = "'name' must be between 3 and 255 characters";
 
         final var actualException = Assertions.assertThrows(NotificationException.class, () -> {
-            Member.newMember(expectedName, VALID_PHONE, VALID_BIRTH_DATE, true, MemberType.COMPONENT);
+            Member.newMember(expectedName, MemberFixture.PHONE, MemberFixture.BIRTH_DATE, true, MemberType.COMPONENT);
         });
 
         Assertions.assertEquals(expectedErrorCount, actualException.getErrors().size());
@@ -165,13 +171,14 @@ public class MemberTest extends UnitTest {
     }
 
     @Test
-    void givenInvalidNullPhone_whenCallNewMemberAndValidate_shouldReceiveAError() {
+    @DisplayName("Given invalid null phone, when call new member and validate, should receive a error")
+    void testGivenInvalidNullPhoneWhenCallNewMemberAndValidateShouldReceiveAError() {
         final String expectedPhone = null;
         final var expectedErrorCount = 1;
         final var expectedErrorMessage = "'phone' should not be null";
 
         final var actualException = Assertions.assertThrows(NotificationException.class, () -> {
-            Member.newMember(VALID_NAME, expectedPhone, VALID_BIRTH_DATE, true, MemberType.COMPONENT);
+            Member.newMember(MemberFixture.NAME, expectedPhone, MemberFixture.BIRTH_DATE, true, MemberType.COMPONENT);
         });
 
         Assertions.assertEquals(expectedErrorCount, actualException.getErrors().size());
@@ -179,13 +186,14 @@ public class MemberTest extends UnitTest {
     }
 
     @Test
-    void givenInvalidEmptyPhone_whenCallNewMemberAndValidate_shouldReceiveAError() {
+    @DisplayName("Given invalid empty phone, when call new member and validate, should receive a error")
+    void testGivenInvalidEmptyPhoneWhenCallNewMemberAndValidateShouldReceiveAError() {
         final var expectedPhone = " ";
         final var expectedErrorCount = 1;
         final var expectedErrorMessage = "'phone' should not be empty";
 
         final var actualException = Assertions.assertThrows(NotificationException.class, () -> {
-            Member.newMember(VALID_NAME, expectedPhone, VALID_BIRTH_DATE, true, MemberType.COMPONENT);
+            Member.newMember(MemberFixture.NAME, expectedPhone, MemberFixture.BIRTH_DATE, true, MemberType.COMPONENT);
         });
 
         Assertions.assertEquals(expectedErrorCount, actualException.getErrors().size());
@@ -193,13 +201,14 @@ public class MemberTest extends UnitTest {
     }
 
     @Test
-    void givenInvalidNullBirthDate_whenCallNewMemberAndValidate_shouldReceiveAError() {
+    @DisplayName("Given invalid null birth date, when call new member and validate, should receive a error")
+    void testGivenInvalidNullBirthDateWhenCallNewMemberAndValidateShouldReceiveAError() {
         final LocalDate expectedBirthDate = null;
         final var expectedErrorCount = 1;
         final var expectedErrorMessage = "'birthDate' should not be null";
 
         final var actualException = Assertions.assertThrows(NotificationException.class, () -> {
-            Member.newMember(VALID_NAME, VALID_PHONE, expectedBirthDate, true, MemberType.COMPONENT);
+            Member.newMember(MemberFixture.NAME, MemberFixture.PHONE, expectedBirthDate, true, MemberType.COMPONENT);
         });
 
         Assertions.assertEquals(expectedErrorCount, actualException.getErrors().size());
@@ -207,13 +216,14 @@ public class MemberTest extends UnitTest {
     }
 
     @Test
-    void givenInvalidFutureBirthDate_whenCallNewMemberAndValidate_shouldReceiveAError() {
+    @DisplayName("Given invalid future birth date, when call new member and validate, should receive a error")
+    void testGivenInvalidFutureBirthDateWhenCallNewMemberAndValidateShouldReceiveAError() {
         final var expectedBirthDate = LocalDate.now().plusDays(1);
         final var expectedErrorCount = 1;
         final var expectedErrorMessage = "'birthDate' should not be in the future";
 
         final var actualException = Assertions.assertThrows(NotificationException.class, () -> {
-            Member.newMember(VALID_NAME, VALID_PHONE, expectedBirthDate, true, MemberType.COMPONENT);
+            Member.newMember(MemberFixture.NAME, MemberFixture.PHONE, expectedBirthDate, true, MemberType.COMPONENT);
         });
 
         Assertions.assertEquals(expectedErrorCount, actualException.getErrors().size());
@@ -221,11 +231,12 @@ public class MemberTest extends UnitTest {
     }
 
     @Test
-    void givenValidParams_whenCallWithFactory_shouldInstantiateAMember() {
+    @DisplayName("Given valid params, when call with factory, should instantiate a member")
+    void testGivenValidParamsWhenCallWithFactoryShouldInstantiateAMember() {
         final var expectedId = MemberID.from("member-id");
-        final var expectedName = VALID_NAME;
-        final var expectedPhone = VALID_PHONE;
-        final var expectedBirthDate = VALID_BIRTH_DATE;
+        final var expectedName = MemberFixture.NAME;
+        final var expectedPhone = MemberFixture.PHONE;
+        final var expectedBirthDate = MemberFixture.BIRTH_DATE;
         final var expectedIsActive = true;
         final var expectedMemberType = MemberType.SECRETARY;
         final var expectedWorshipDepartments = List.of(WorshipDepartmentID.from("dept-1"));
@@ -258,11 +269,12 @@ public class MemberTest extends UnitTest {
     }
 
     @Test
-    void givenValidMember_whenCallWithCopyFactory_shouldInstantiateACopy() {
+    @DisplayName("Given valid member, when call with copy factory, should instantiate a copy")
+    void testGivenValidMemberWhenCallWithCopyFactoryShouldInstantiateACopy() {
         final var expectedMember = Member.newMember(
-                VALID_NAME,
-                VALID_PHONE,
-                VALID_BIRTH_DATE,
+                MemberFixture.NAME,
+                MemberFixture.PHONE,
+                MemberFixture.BIRTH_DATE,
                 true,
                 MemberType.LEADER);
         expectedMember.addWorshipDepartment(WorshipDepartmentID.from("dept-1"));
@@ -283,10 +295,11 @@ public class MemberTest extends UnitTest {
     }
 
     @Test
-    void givenAnActiveMember_whenCallDeactivate_shouldReceiveOK() {
-        final var expectedName = VALID_NAME;
-        final var expectedPhone = VALID_PHONE;
-        final var expectedBirthDate = VALID_BIRTH_DATE;
+    @DisplayName("Given an active member, when call deactivate, should receive o k")
+    void testGivenAnActiveMemberWhenCallDeactivateShouldReceiveOK() {
+        final var expectedName = MemberFixture.NAME;
+        final var expectedPhone = MemberFixture.PHONE;
+        final var expectedBirthDate = MemberFixture.BIRTH_DATE;
         final var expectedIsActive = false;
         final var expectedWorshipDepartments = 0;
 
@@ -318,10 +331,11 @@ public class MemberTest extends UnitTest {
     }
 
     @Test
-    void givenAnInactiveMember_whenCallActivate_shouldReceiveOK() {
-        final var expectedName = VALID_NAME;
-        final var expectedPhone = VALID_PHONE;
-        final var expectedBirthDate = VALID_BIRTH_DATE;
+    @DisplayName("Given an inactive member, when call activate, should receive o k")
+    void testGivenAnInactiveMemberWhenCallActivateShouldReceiveOK() {
+        final var expectedName = MemberFixture.NAME;
+        final var expectedPhone = MemberFixture.PHONE;
+        final var expectedBirthDate = MemberFixture.BIRTH_DATE;
         final var expectedIsActive = true;
         final var expectedWorshipDepartments = 0;
 
@@ -354,11 +368,12 @@ public class MemberTest extends UnitTest {
     }
 
     @Test
-    void givenAnAlreadyDeactivatedMember_whenCallDeactivate_shouldKeepSameDeletedAt() {
+    @DisplayName("Given an already deactivated member, when call deactivate, should keep same deleted at")
+    void testGivenAnAlreadyDeactivatedMemberWhenCallDeactivateShouldKeepSameDeletedAt() {
         final var actualMember = Member.newMember(
-                VALID_NAME,
-                VALID_PHONE,
-                VALID_BIRTH_DATE,
+                MemberFixture.NAME,
+                MemberFixture.PHONE,
+                MemberFixture.BIRTH_DATE,
                 false,
                 MemberType.COMPONENT);
         final var expectedDeletedAt = actualMember.getDeletedAt();
@@ -370,18 +385,19 @@ public class MemberTest extends UnitTest {
     }
 
     @Test
-    void givenAValidInactiveMember_whenCallUpdateWithActivate_shouldReceiveMemberUpdated() {
-        final var expectedName = "Jane Doe";
-        final var expectedPhone = "11888888888";
-        final var expectedBirthDate = LocalDate.of(1985, 5, 20);
+    @DisplayName("Given a valid inactive member, when call update with activate, should receive member updated")
+    void testGivenAValidInactiveMemberWhenCallUpdateWithActivateShouldReceiveMemberUpdated() {
+        final var expectedName = MemberFixture.ALT_NAME;
+        final var expectedPhone = MemberFixture.ALT_PHONE;
+        final var expectedBirthDate = MemberFixture.ALT_BIRTH_DATE;
         final var expectedIsActive = true;
         final var expectedMemberType = MemberType.ASSISTANT_LEADER;
         final var expectedWorshipDepartments = List.of(WorshipDepartmentID.from("dept-1"));
 
         final var actualMember = Member.newMember(
-                VALID_NAME,
-                VALID_PHONE,
-                VALID_BIRTH_DATE,
+                MemberFixture.NAME,
+                MemberFixture.PHONE,
+                MemberFixture.BIRTH_DATE,
                 false,
                 MemberType.COMPONENT);
 
@@ -413,18 +429,19 @@ public class MemberTest extends UnitTest {
     }
 
     @Test
-    void givenAValidActiveMember_whenCallUpdateWithInactivate_shouldReceiveMemberUpdated() {
-        final var expectedName = "Jane Doe";
-        final var expectedPhone = "11888888888";
-        final var expectedBirthDate = LocalDate.of(1985, 5, 20);
+    @DisplayName("Given a valid active member, when call update with inactivate, should receive member updated")
+    void testGivenAValidActiveMemberWhenCallUpdateWithInactivateShouldReceiveMemberUpdated() {
+        final var expectedName = MemberFixture.ALT_NAME;
+        final var expectedPhone = MemberFixture.ALT_PHONE;
+        final var expectedBirthDate = MemberFixture.ALT_BIRTH_DATE;
         final var expectedIsActive = false;
         final var expectedMemberType = MemberType.SECRETARY;
         final var expectedWorshipDepartments = List.of(WorshipDepartmentID.from("dept-1"));
 
         final var actualMember = Member.newMember(
-                VALID_NAME,
-                VALID_PHONE,
-                VALID_BIRTH_DATE,
+                MemberFixture.NAME,
+                MemberFixture.PHONE,
+                MemberFixture.BIRTH_DATE,
                 true,
                 MemberType.LEADER);
 
@@ -456,23 +473,24 @@ public class MemberTest extends UnitTest {
     }
 
     @Test
-    void givenAValidMember_whenCallUpdateWithEmptyName_shouldReceiveNotificationException() {
+    @DisplayName("Given a valid member, when call update with empty name, should receive notification exception")
+    void testGivenAValidMemberWhenCallUpdateWithEmptyNameShouldReceiveNotificationException() {
         final var expectedName = " ";
         final var expectedErrorCount = 1;
-        final var expectedErrorMessage = "'name' should not be empty";
+        final var expectedErrorMessage = ValidationFixture.NAME_EMPTY;
 
         final var actualMember = Member.newMember(
-                VALID_NAME,
-                VALID_PHONE,
-                VALID_BIRTH_DATE,
+                MemberFixture.NAME,
+                MemberFixture.PHONE,
+                MemberFixture.BIRTH_DATE,
                 false,
                 MemberType.COMPONENT);
 
         final var actualException = Assertions.assertThrows(NotificationException.class, () -> {
             actualMember.update(
                     expectedName,
-                    VALID_PHONE,
-                    VALID_BIRTH_DATE,
+                    MemberFixture.PHONE,
+                    MemberFixture.BIRTH_DATE,
                     true,
                     MemberType.COMPONENT,
                     new ArrayList<>());
@@ -483,23 +501,24 @@ public class MemberTest extends UnitTest {
     }
 
     @Test
-    void givenAValidMember_whenCallUpdateWithNullName_shouldReceiveNotificationException() {
+    @DisplayName("Given a valid member, when call update with null name, should receive notification exception")
+    void testGivenAValidMemberWhenCallUpdateWithNullNameShouldReceiveNotificationException() {
         final String expectedName = null;
         final var expectedErrorCount = 1;
-        final var expectedErrorMessage = "'name' should not be null";
+        final var expectedErrorMessage = ValidationFixture.NAME_NULL;
 
         final var actualMember = Member.newMember(
-                VALID_NAME,
-                VALID_PHONE,
-                VALID_BIRTH_DATE,
+                MemberFixture.NAME,
+                MemberFixture.PHONE,
+                MemberFixture.BIRTH_DATE,
                 false,
                 MemberType.COMPONENT);
 
         final var actualException = Assertions.assertThrows(NotificationException.class, () -> {
             actualMember.update(
                     expectedName,
-                    VALID_PHONE,
-                    VALID_BIRTH_DATE,
+                    MemberFixture.PHONE,
+                    MemberFixture.BIRTH_DATE,
                     true,
                     MemberType.COMPONENT,
                     new ArrayList<>());
@@ -510,23 +529,24 @@ public class MemberTest extends UnitTest {
     }
 
     @Test
-    void givenAValidMember_whenCallUpdateWithNullPhone_shouldReceiveNotificationException() {
+    @DisplayName("Given a valid member, when call update with null phone, should receive notification exception")
+    void testGivenAValidMemberWhenCallUpdateWithNullPhoneShouldReceiveNotificationException() {
         final String expectedPhone = null;
         final var expectedErrorCount = 1;
         final var expectedErrorMessage = "'phone' should not be null";
 
         final var actualMember = Member.newMember(
-                VALID_NAME,
-                VALID_PHONE,
-                VALID_BIRTH_DATE,
+                MemberFixture.NAME,
+                MemberFixture.PHONE,
+                MemberFixture.BIRTH_DATE,
                 true,
                 MemberType.COMPONENT);
 
         final var actualException = Assertions.assertThrows(NotificationException.class, () -> {
             actualMember.update(
-                    VALID_NAME,
+                    MemberFixture.NAME,
                     expectedPhone,
-                    VALID_BIRTH_DATE,
+                    MemberFixture.BIRTH_DATE,
                     true,
                     MemberType.COMPONENT,
                     new ArrayList<>());
@@ -537,22 +557,23 @@ public class MemberTest extends UnitTest {
     }
 
     @Test
-    void givenAValidMember_whenCallUpdateWithFutureBirthDate_shouldReceiveNotificationException() {
+    @DisplayName("Given a valid member, when call update with future birth date, should receive notification exception")
+    void testGivenAValidMemberWhenCallUpdateWithFutureBirthDateShouldReceiveNotificationException() {
         final var expectedBirthDate = LocalDate.now().plusDays(1);
         final var expectedErrorCount = 1;
         final var expectedErrorMessage = "'birthDate' should not be in the future";
 
         final var actualMember = Member.newMember(
-                VALID_NAME,
-                VALID_PHONE,
-                VALID_BIRTH_DATE,
+                MemberFixture.NAME,
+                MemberFixture.PHONE,
+                MemberFixture.BIRTH_DATE,
                 true,
                 MemberType.COMPONENT);
 
         final var actualException = Assertions.assertThrows(NotificationException.class, () -> {
             actualMember.update(
-                    VALID_NAME,
-                    VALID_PHONE,
+                    MemberFixture.NAME,
+                    MemberFixture.PHONE,
                     expectedBirthDate,
                     true,
                     MemberType.COMPONENT,
@@ -564,23 +585,24 @@ public class MemberTest extends UnitTest {
     }
 
     @Test
-    void givenAValidMember_whenCallUpdateWithEmptyPhone_shouldReceiveNotificationException() {
+    @DisplayName("Given a valid member, when call update with empty phone, should receive notification exception")
+    void testGivenAValidMemberWhenCallUpdateWithEmptyPhoneShouldReceiveNotificationException() {
         final var expectedPhone = " ";
         final var expectedErrorCount = 1;
         final var expectedErrorMessage = "'phone' should not be empty";
 
         final var actualMember = Member.newMember(
-                VALID_NAME,
-                VALID_PHONE,
-                VALID_BIRTH_DATE,
+                MemberFixture.NAME,
+                MemberFixture.PHONE,
+                MemberFixture.BIRTH_DATE,
                 true,
                 MemberType.COMPONENT);
 
         final var actualException = Assertions.assertThrows(NotificationException.class, () -> {
             actualMember.update(
-                    VALID_NAME,
+                    MemberFixture.NAME,
                     expectedPhone,
-                    VALID_BIRTH_DATE,
+                    MemberFixture.BIRTH_DATE,
                     true,
                     MemberType.COMPONENT,
                     new ArrayList<>());
@@ -591,22 +613,23 @@ public class MemberTest extends UnitTest {
     }
 
     @Test
-    void givenAValidMember_whenCallUpdateWithNullBirthDate_shouldReceiveNotificationException() {
+    @DisplayName("Given a valid member, when call update with null birth date, should receive notification exception")
+    void testGivenAValidMemberWhenCallUpdateWithNullBirthDateShouldReceiveNotificationException() {
         final LocalDate expectedBirthDate = null;
         final var expectedErrorCount = 1;
         final var expectedErrorMessage = "'birthDate' should not be null";
 
         final var actualMember = Member.newMember(
-                VALID_NAME,
-                VALID_PHONE,
-                VALID_BIRTH_DATE,
+                MemberFixture.NAME,
+                MemberFixture.PHONE,
+                MemberFixture.BIRTH_DATE,
                 true,
                 MemberType.COMPONENT);
 
         final var actualException = Assertions.assertThrows(NotificationException.class, () -> {
             actualMember.update(
-                    VALID_NAME,
-                    VALID_PHONE,
+                    MemberFixture.NAME,
+                    MemberFixture.PHONE,
                     expectedBirthDate,
                     true,
                     MemberType.COMPONENT,
@@ -618,23 +641,24 @@ public class MemberTest extends UnitTest {
     }
 
     @Test
-    void givenAValidMember_whenCallUpdateWithNameShorterThanMinimum_shouldReceiveNotificationException() {
+    @DisplayName("Given a valid member, when call update with name shorter than minimum, should receive notification exception")
+    void testGivenAValidMemberWhenCallUpdateWithNameShorterThanMinimumShouldReceiveNotificationException() {
         final var expectedName = "ab";
         final var expectedErrorCount = 1;
         final var expectedErrorMessage = "'name' must be between 3 and 255 characters";
 
         final var actualMember = Member.newMember(
-                VALID_NAME,
-                VALID_PHONE,
-                VALID_BIRTH_DATE,
+                MemberFixture.NAME,
+                MemberFixture.PHONE,
+                MemberFixture.BIRTH_DATE,
                 true,
                 MemberType.COMPONENT);
 
         final var actualException = Assertions.assertThrows(NotificationException.class, () -> {
             actualMember.update(
                     expectedName,
-                    VALID_PHONE,
-                    VALID_BIRTH_DATE,
+                    MemberFixture.PHONE,
+                    MemberFixture.BIRTH_DATE,
                     true,
                     MemberType.COMPONENT,
                     new ArrayList<>());
@@ -645,23 +669,24 @@ public class MemberTest extends UnitTest {
     }
 
     @Test
-    void givenAValidMember_whenCallUpdateWithNameLongerThanMaximum_shouldReceiveNotificationException() {
+    @DisplayName("Given a valid member, when call update with name longer than maximum, should receive notification exception")
+    void testGivenAValidMemberWhenCallUpdateWithNameLongerThanMaximumShouldReceiveNotificationException() {
         final var expectedName = "a".repeat(256);
         final var expectedErrorCount = 1;
         final var expectedErrorMessage = "'name' must be between 3 and 255 characters";
 
         final var actualMember = Member.newMember(
-                VALID_NAME,
-                VALID_PHONE,
-                VALID_BIRTH_DATE,
+                MemberFixture.NAME,
+                MemberFixture.PHONE,
+                MemberFixture.BIRTH_DATE,
                 true,
                 MemberType.COMPONENT);
 
         final var actualException = Assertions.assertThrows(NotificationException.class, () -> {
             actualMember.update(
                     expectedName,
-                    VALID_PHONE,
-                    VALID_BIRTH_DATE,
+                    MemberFixture.PHONE,
+                    MemberFixture.BIRTH_DATE,
                     true,
                     MemberType.COMPONENT,
                     new ArrayList<>());
@@ -672,13 +697,14 @@ public class MemberTest extends UnitTest {
     }
 
     @Test
-    void givenAValidEmptyWorshipDepartmentsMember_whenCallAddWorshipDepartment_shouldReceiveOK() {
+    @DisplayName("Given a valid empty worship departments member, when call add worship department, should receive o k")
+    void testGivenAValidEmptyWorshipDepartmentsMemberWhenCallAddWorshipDepartmentShouldReceiveOK() {
         final var deptOne = WorshipDepartmentID.from("dept-1");
         final var deptTwo = WorshipDepartmentID.from("dept-2");
 
-        final var expectedName = VALID_NAME;
-        final var expectedPhone = VALID_PHONE;
-        final var expectedBirthDate = VALID_BIRTH_DATE;
+        final var expectedName = MemberFixture.NAME;
+        final var expectedPhone = MemberFixture.PHONE;
+        final var expectedBirthDate = MemberFixture.BIRTH_DATE;
         final var expectedIsActive = true;
         final var expectedWorshipDepartments = List.of(deptOne, deptTwo);
 
@@ -709,10 +735,11 @@ public class MemberTest extends UnitTest {
     }
 
     @Test
-    void givenAnInvalidNullAsWorshipDepartmentID_whenCallAddWorshipDepartment_shouldReceiveOK() {
-        final var expectedName = VALID_NAME;
-        final var expectedPhone = VALID_PHONE;
-        final var expectedBirthDate = VALID_BIRTH_DATE;
+    @DisplayName("Given an invalid null as worship department i d, when call add worship department, should receive o k")
+    void testGivenAnInvalidNullAsWorshipDepartmentIDWhenCallAddWorshipDepartmentShouldReceiveOK() {
+        final var expectedName = MemberFixture.NAME;
+        final var expectedPhone = MemberFixture.PHONE;
+        final var expectedBirthDate = MemberFixture.BIRTH_DATE;
         final var expectedIsActive = true;
         final var expectedWorshipDepartments = new ArrayList<WorshipDepartmentID>();
 
@@ -742,13 +769,14 @@ public class MemberTest extends UnitTest {
     }
 
     @Test
-    void givenAValidMemberWithTwoWorshipDepartments_whenCallRemoveWorshipDepartment_shouldReceiveOK() {
+    @DisplayName("Given a valid member with two worship departments, when call remove worship department, should receive o k")
+    void testGivenAValidMemberWithTwoWorshipDepartmentsWhenCallRemoveWorshipDepartmentShouldReceiveOK() {
         final var deptOne = WorshipDepartmentID.from("dept-1");
         final var deptTwo = WorshipDepartmentID.from("dept-2");
 
-        final var expectedName = VALID_NAME;
-        final var expectedPhone = VALID_PHONE;
-        final var expectedBirthDate = VALID_BIRTH_DATE;
+        final var expectedName = MemberFixture.NAME;
+        final var expectedPhone = MemberFixture.PHONE;
+        final var expectedBirthDate = MemberFixture.BIRTH_DATE;
         final var expectedIsActive = true;
         final var expectedWorshipDepartments = List.of(deptTwo);
 
@@ -780,13 +808,14 @@ public class MemberTest extends UnitTest {
     }
 
     @Test
-    void givenAnInvalidNullAsWorshipDepartmentID_whenCallRemoveWorshipDepartment_shouldReceiveOK() {
+    @DisplayName("Given an invalid null as worship department i d, when call remove worship department, should receive o k")
+    void testGivenAnInvalidNullAsWorshipDepartmentIDWhenCallRemoveWorshipDepartmentShouldReceiveOK() {
         final var deptOne = WorshipDepartmentID.from("dept-1");
         final var deptTwo = WorshipDepartmentID.from("dept-2");
 
-        final var expectedName = VALID_NAME;
-        final var expectedPhone = VALID_PHONE;
-        final var expectedBirthDate = VALID_BIRTH_DATE;
+        final var expectedName = MemberFixture.NAME;
+        final var expectedPhone = MemberFixture.PHONE;
+        final var expectedBirthDate = MemberFixture.BIRTH_DATE;
         final var expectedIsActive = true;
         final var expectedWorshipDepartments = List.of(deptOne, deptTwo);
 
@@ -818,13 +847,14 @@ public class MemberTest extends UnitTest {
     }
 
     @Test
-    void givenAValidEmptyWorshipDepartmentsMember_whenCallAddWorshipDepartments_shouldReceiveOK() {
+    @DisplayName("Given a valid empty worship departments member, when call add worship departments, should receive o k")
+    void testGivenAValidEmptyWorshipDepartmentsMemberWhenCallAddWorshipDepartmentsShouldReceiveOK() {
         final var deptOne = WorshipDepartmentID.from("dept-1");
         final var deptTwo = WorshipDepartmentID.from("dept-2");
 
-        final var expectedName = VALID_NAME;
-        final var expectedPhone = VALID_PHONE;
-        final var expectedBirthDate = VALID_BIRTH_DATE;
+        final var expectedName = MemberFixture.NAME;
+        final var expectedPhone = MemberFixture.PHONE;
+        final var expectedBirthDate = MemberFixture.BIRTH_DATE;
         final var expectedIsActive = true;
         final var expectedWorshipDepartments = List.of(deptOne, deptTwo);
 
@@ -854,10 +884,11 @@ public class MemberTest extends UnitTest {
     }
 
     @Test
-    void givenAValidEmptyWorshipDepartmentsMember_whenCallAddWorshipDepartmentsWithEmptyList_shouldReceiveOK() {
-        final var expectedName = VALID_NAME;
-        final var expectedPhone = VALID_PHONE;
-        final var expectedBirthDate = VALID_BIRTH_DATE;
+    @DisplayName("Given a valid empty worship departments member, when call add worship departments with empty list, should receive o k")
+    void testGivenAValidEmptyWorshipDepartmentsMemberWhenCallAddWorshipDepartmentsWithEmptyListShouldReceiveOK() {
+        final var expectedName = MemberFixture.NAME;
+        final var expectedPhone = MemberFixture.PHONE;
+        final var expectedBirthDate = MemberFixture.BIRTH_DATE;
         final var expectedIsActive = true;
         final var expectedWorshipDepartments = List.<WorshipDepartmentID>of();
 
@@ -887,10 +918,11 @@ public class MemberTest extends UnitTest {
     }
 
     @Test
-    void givenAValidEmptyWorshipDepartmentsMember_whenCallAddWorshipDepartmentsWithNullList_shouldReceiveOK() {
-        final var expectedName = VALID_NAME;
-        final var expectedPhone = VALID_PHONE;
-        final var expectedBirthDate = VALID_BIRTH_DATE;
+    @DisplayName("Given a valid empty worship departments member, when call add worship departments with null list, should receive o k")
+    void testGivenAValidEmptyWorshipDepartmentsMemberWhenCallAddWorshipDepartmentsWithNullListShouldReceiveOK() {
+        final var expectedName = MemberFixture.NAME;
+        final var expectedPhone = MemberFixture.PHONE;
+        final var expectedBirthDate = MemberFixture.BIRTH_DATE;
         final var expectedIsActive = true;
         final var expectedWorshipDepartments = List.<WorshipDepartmentID>of();
 
@@ -920,11 +952,12 @@ public class MemberTest extends UnitTest {
     }
 
     @Test
-    void givenAValidMember_whenCallGetWorshipDepartments_shouldReturnUnmodifiableList() {
+    @DisplayName("Given a valid member, when call get worship departments, should return unmodifiable list")
+    void testGivenAValidMemberWhenCallGetWorshipDepartmentsShouldReturnUnmodifiableList() {
         final var actualMember = Member.newMember(
-                VALID_NAME,
-                VALID_PHONE,
-                VALID_BIRTH_DATE,
+                MemberFixture.NAME,
+                MemberFixture.PHONE,
+                MemberFixture.BIRTH_DATE,
                 true,
                 MemberType.COMPONENT);
 

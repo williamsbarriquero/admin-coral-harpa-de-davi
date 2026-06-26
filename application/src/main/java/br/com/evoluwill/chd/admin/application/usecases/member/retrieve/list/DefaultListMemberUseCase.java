@@ -2,6 +2,7 @@ package br.com.evoluwill.chd.admin.application.usecases.member.retrieve.list;
 
 import java.util.Objects;
 
+import br.com.evoluwill.chd.admin.application.usecases.member.MemberOutput;
 import br.com.evoluwill.chd.admin.domain.member.MemberGateway;
 import br.com.evoluwill.chd.admin.domain.pagination.Pagination;
 import br.com.evoluwill.chd.admin.domain.pagination.SearchQuery;
@@ -15,8 +16,8 @@ public class DefaultListMemberUseCase extends ListMemberUseCase {
     }
 
     @Override
-    public Pagination<MemberListOutput> execute(final SearchQuery query) {
+    public Pagination<MemberOutput> execute(final SearchQuery query) {
         return this.memberGateway.findAll(query)
-                .map(MemberListOutput::from);
+                .map(MemberOutput::from);
     }
 }

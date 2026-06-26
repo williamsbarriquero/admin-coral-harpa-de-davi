@@ -1,6 +1,5 @@
 package br.com.evoluwill.chd.admin.infrastructure.api;
 
-import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
 
@@ -8,6 +7,7 @@ import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.nullValue;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
@@ -23,7 +23,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
-import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -33,15 +32,13 @@ import br.com.evoluwill.chd.admin.application.usecases.member.create.CreateMembe
 import br.com.evoluwill.chd.admin.application.usecases.member.create.CreateMemberUseCase;
 import br.com.evoluwill.chd.admin.application.usecases.member.delete.DeleteMemberUseCase;
 import br.com.evoluwill.chd.admin.application.usecases.member.retrieve.get.GetMemberByIdUseCase;
-import br.com.evoluwill.chd.admin.application.usecases.member.retrieve.get.MemberOutput;
+import br.com.evoluwill.chd.admin.application.usecases.member.MemberOutput;
 import br.com.evoluwill.chd.admin.application.usecases.member.retrieve.list.ListMemberUseCase;
-import br.com.evoluwill.chd.admin.application.usecases.member.retrieve.list.MemberListOutput;
 import br.com.evoluwill.chd.admin.application.usecases.member.update.UpdateMemberOutput;
 import br.com.evoluwill.chd.admin.application.usecases.member.update.UpdateMemberUseCase;
 import br.com.evoluwill.chd.admin.domain.exceptions.NotFoundException;
 import br.com.evoluwill.chd.admin.domain.exceptions.NotificationException;
 import br.com.evoluwill.chd.admin.domain.member.Member;
-import br.com.evoluwill.chd.admin.domain.member.MemberID;
 import br.com.evoluwill.chd.admin.domain.member.MemberType;
 import br.com.evoluwill.chd.admin.domain.pagination.Pagination;
 import br.com.evoluwill.chd.admin.domain.validation.Error;
@@ -52,6 +49,12 @@ import br.com.evoluwill.chd.admin.infrastructure.api.exceptionhandler.GlobalExce
 import br.com.evoluwill.chd.admin.infrastructure.member.models.CreateMemberRequest;
 import br.com.evoluwill.chd.admin.infrastructure.member.models.UpdateMemberRequest;
 import tools.jackson.databind.ObjectMapper;
+import br.com.evoluwill.chd.admin.domain.fixture.MemberFixture;
+import br.com.evoluwill.chd.admin.domain.fixture.TestIdsFixture;
+import br.com.evoluwill.chd.admin.domain.fixture.ValidationFixture;
+import br.com.evoluwill.chd.admin.domain.fixture.TestMessagesFixture;
+import br.com.evoluwill.chd.admin.domain.fixture.PaginationFixture;
+import br.com.evoluwill.chd.admin.infrastructure.fixture.ApiPathsFixture;
 
 @ControllerTest(controllers = MemberController.class)
 @Import(GlobalExceptionHandler.class)
@@ -79,14 +82,15 @@ class MemberAPITest {
     private ListMemberUseCase listMemberUseCase;
 
     @Test
-    void givenAValidCommand_whenCallsCreateMember_shouldReturnMemberId() throws Exception {
-        final var expectedName = "John Doe";
-        final var expectedPhone = "11999999999";
-        final var expectedBirthDate = LocalDate.of(1990, 1, 1);
+    @DisplayName("Given a valid command, when calls create member, should return member id")
+    void testGivenAValidCommandWhenCallsCreateMemberShouldReturnMemberId() throws Exception {
+        final var expectedName = MemberFixture.NAME;
+        final var expectedPhone = MemberFixture.PHONE;
+        final var expectedBirthDate = MemberFixture.BIRTH_DATE;
         final var expectedMemberType = MemberType.COMPONENT;
-        final var expectedWorshipDepartments = List.of("123", "456");
+        final var expectedWorshipDepartments = TestIdsFixture.defaultWorshipDepartmentIdValues();
         final var expectedIsActive = true;
-        final var expectedId = "123";
+        final var expectedId = TestIdsFixture.FIXED_ID;
 
         final var aCommand = new CreateMemberRequest(
                 expectedName,
@@ -99,16 +103,15 @@ class MemberAPITest {
         when(createMemberUseCase.execute(any()))
                 .thenReturn(CreateMemberOutput.from(expectedId));
 
-        final var aRequest = post("/members")
+        final var aRequest = post(ApiPathsFixture.MEMBERS)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(this.mapper.writeValueAsString(aCommand));
 
-        final var response = this.mvc.perform(aRequest)
-                .andDo(print());
+        final var response = this.mvc.perform(aRequest);
 
         response.andExpect(status().isCreated())
-                .andExpect(header().string("Location", "/members/" + expectedId))
-                .andExpect(header().string("Content-Type", MediaType.APPLICATION_JSON_VALUE))
+                .andExpect(header().string("Location", ApiPathsFixture.memberLocation(expectedId)))
+                .andExpect(header().string(ApiPathsFixture.HEADER_CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(jsonPath("$.id", equalTo(expectedId)));
 
         verify(createMemberUseCase).execute(argThat(cmd
@@ -121,14 +124,15 @@ class MemberAPITest {
     }
 
     @Test
-    void givenAnInvalidName_whenCallsCreateMember_shouldReturnNotification() throws Exception {
+    @DisplayName("Given an invalid name, when calls create member, should return notification")
+    void testGivenAnInvalidNameWhenCallsCreateMemberShouldReturnNotification() throws Exception {
         final String expectedName = null;
-        final var expectedPhone = "11999999999";
-        final var expectedBirthDate = LocalDate.of(1990, 1, 1);
+        final var expectedPhone = MemberFixture.PHONE;
+        final var expectedBirthDate = MemberFixture.BIRTH_DATE;
         final var expectedMemberType = MemberType.COMPONENT;
-        final var expectedWorshipDepartments = List.of("123", "456");
+        final var expectedWorshipDepartments = TestIdsFixture.defaultWorshipDepartmentIdValues();
         final var expectedIsActive = true;
-        final var expectedErrorMessage = "'name' should not be null";
+        final var expectedErrorMessage = ValidationFixture.NAME_NULL;
 
         final var aCommand = new CreateMemberRequest(
                 expectedName,
@@ -139,18 +143,17 @@ class MemberAPITest {
                 expectedWorshipDepartments);
 
         when(createMemberUseCase.execute(any()))
-                .thenThrow(new NotificationException("Error", Notification.create(new Error(expectedErrorMessage))));
+                .thenThrow(new NotificationException(TestMessagesFixture.NOTIFICATION_ERROR, Notification.create(new Error(expectedErrorMessage))));
 
-        final var aRequest = post("/members")
+        final var aRequest = post(ApiPathsFixture.MEMBERS)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(this.mapper.writeValueAsString(aCommand));
 
-        final var response = this.mvc.perform(aRequest)
-                .andDo(print());
+        final var response = this.mvc.perform(aRequest);
 
         response.andExpect(status().isUnprocessableEntity())
                 .andExpect(header().string("Location", nullValue()))
-                .andExpect(header().string("Content-Type", MediaType.APPLICATION_JSON_VALUE))
+                .andExpect(header().string(ApiPathsFixture.HEADER_CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(jsonPath("$.errors", hasSize(1)))
                 .andExpect(jsonPath("$.errors[0].message", equalTo(expectedErrorMessage)));
 
@@ -164,11 +167,12 @@ class MemberAPITest {
     }
 
     @Test
-    void givenAValidId_whenCallsGetMemberById_shouldReturnMember() throws Exception {
-        final var expectedName = "John Doe";
-        final var expectedPhone = "11999999999";
-        final var expectedBirthDate = LocalDate.of(1990, 1, 1);
-        final var expectedWorshipDepartments = List.of("123", "456");
+    @DisplayName("Given a valid id, when calls get member by id, should return member")
+    void testGivenAValidIdWhenCallsGetMemberByIdShouldReturnMember() throws Exception {
+        final var expectedName = MemberFixture.NAME;
+        final var expectedPhone = MemberFixture.PHONE;
+        final var expectedBirthDate = MemberFixture.BIRTH_DATE;
+        final var expectedWorshipDepartments = TestIdsFixture.defaultWorshipDepartmentIdValues();
         final var expectedIsActive = false;
         final var expectedMemberType = MemberType.LEADER;
 
@@ -183,14 +187,14 @@ class MemberAPITest {
         when(getMemberByIdUseCase.execute(any()))
                 .thenReturn(MemberOutput.from(aMember));
 
-        final var aRequest = get("/members/{id}", expectedId)
+        final var aRequest = get(ApiPathsFixture.MEMBERS_BY_ID, expectedId)
                 .accept(MediaType.APPLICATION_JSON)
                 .contentType(MediaType.APPLICATION_JSON);
 
         final var response = this.mvc.perform(aRequest);
 
         response.andExpect(status().isOk())
-                .andExpect(header().string("Content-Type", MediaType.APPLICATION_JSON_VALUE))
+                .andExpect(header().string(ApiPathsFixture.HEADER_CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(jsonPath("$.id", equalTo(expectedId)))
                 .andExpect(jsonPath("$.name", equalTo(expectedName)))
                 .andExpect(jsonPath("$.phone", equalTo(expectedPhone)))
@@ -206,32 +210,34 @@ class MemberAPITest {
     }
 
     @Test
-    void givenAnInvalidId_whenCallsGetMemberById_shouldReturnNotFound() throws Exception {
-        final var expectedErrorMessage = "Member with ID 123 was not found";
-        final var expectedId = MemberID.from("123");
+    @DisplayName("Given an invalid id, when calls get member by id, should return not found")
+    void testGivenAnInvalidIdWhenCallsGetMemberByIdShouldReturnNotFound() throws Exception {
+        final var expectedErrorMessage = TestMessagesFixture.memberNotFoundMessage();
+        final var expectedId = TestIdsFixture.memberId();
 
         when(getMemberByIdUseCase.execute(any()))
                 .thenThrow(NotFoundException.with(Member.class, expectedId));
 
-        final var aRequest = get("/members/{id}", expectedId.getValue())
+        final var aRequest = get(ApiPathsFixture.MEMBERS_BY_ID, expectedId.getValue())
                 .accept(MediaType.APPLICATION_JSON)
                 .contentType(MediaType.APPLICATION_JSON);
 
         final var response = this.mvc.perform(aRequest);
 
         response.andExpect(status().isNotFound())
-                .andExpect(header().string("Content-Type", MediaType.APPLICATION_JSON_VALUE))
+                .andExpect(header().string(ApiPathsFixture.HEADER_CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(jsonPath("$.message", equalTo(expectedErrorMessage)));
 
         verify(getMemberByIdUseCase).execute(eq(expectedId.getValue()));
     }
 
     @Test
-    void givenAValidCommand_whenCallsUpdateMember_shouldReturnMemberId() throws Exception {
-        final var expectedName = "John Doe";
-        final var expectedPhone = "11999999999";
-        final var expectedBirthDate = LocalDate.of(1990, 1, 1);
-        final var expectedWorshipDepartments = List.of("123", "456");
+    @DisplayName("Given a valid command, when calls update member, should return member id")
+    void testGivenAValidCommandWhenCallsUpdateMemberShouldReturnMemberId() throws Exception {
+        final var expectedName = MemberFixture.NAME;
+        final var expectedPhone = MemberFixture.PHONE;
+        final var expectedBirthDate = MemberFixture.BIRTH_DATE;
+        final var expectedWorshipDepartments = TestIdsFixture.defaultWorshipDepartmentIdValues();
         final var expectedIsActive = true;
         final var expectedMemberType = MemberType.COMPONENT;
 
@@ -250,15 +256,14 @@ class MemberAPITest {
         when(updateMemberUseCase.execute(any()))
                 .thenReturn(UpdateMemberOutput.from(aMember));
 
-        final var aRequest = put("/members/{id}", expectedId)
+        final var aRequest = put(ApiPathsFixture.MEMBERS_BY_ID, expectedId)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(this.mapper.writeValueAsString(aCommand));
 
-        final var response = this.mvc.perform(aRequest)
-                .andDo(print());
+        final var response = this.mvc.perform(aRequest);
 
         response.andExpect(status().isOk())
-                .andExpect(header().string("Content-Type", MediaType.APPLICATION_JSON_VALUE))
+                .andExpect(header().string(ApiPathsFixture.HEADER_CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(jsonPath("$.id", equalTo(expectedId)));
 
         verify(updateMemberUseCase).execute(argThat(cmd
@@ -272,16 +277,17 @@ class MemberAPITest {
     }
 
     @Test
-    void givenAnInvalidName_whenCallsUpdateMember_shouldReturnNotification() throws Exception {
+    @DisplayName("Given an invalid name, when calls update member, should return notification")
+    void testGivenAnInvalidNameWhenCallsUpdateMemberShouldReturnNotification() throws Exception {
         final String expectedName = null;
-        final var expectedPhone = "11999999999";
-        final var expectedBirthDate = LocalDate.of(1990, 1, 1);
-        final var expectedWorshipDepartments = List.of("123", "456");
+        final var expectedPhone = MemberFixture.PHONE;
+        final var expectedBirthDate = MemberFixture.BIRTH_DATE;
+        final var expectedWorshipDepartments = TestIdsFixture.defaultWorshipDepartmentIdValues();
         final var expectedIsActive = true;
         final var expectedMemberType = MemberType.COMPONENT;
-        final var expectedErrorMessage = "'name' should not be null";
+        final var expectedErrorMessage = ValidationFixture.NAME_NULL;
 
-        final var aMember = Member.newMember("John Doe", expectedPhone, expectedBirthDate, expectedIsActive, expectedMemberType);
+        final var aMember = Member.newMember(MemberFixture.NAME, expectedPhone, expectedBirthDate, expectedIsActive, expectedMemberType);
         final var expectedId = aMember.getId().getValue();
 
         final var aCommand = new UpdateMemberRequest(
@@ -293,17 +299,16 @@ class MemberAPITest {
                 expectedWorshipDepartments);
 
         when(updateMemberUseCase.execute(any()))
-                .thenThrow(new NotificationException("Error", Notification.create(new Error(expectedErrorMessage))));
+                .thenThrow(new NotificationException(TestMessagesFixture.NOTIFICATION_ERROR, Notification.create(new Error(expectedErrorMessage))));
 
-        final var aRequest = put("/members/{id}", expectedId)
+        final var aRequest = put(ApiPathsFixture.MEMBERS_BY_ID, expectedId)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(this.mapper.writeValueAsString(aCommand));
 
-        final var response = this.mvc.perform(aRequest)
-                .andDo(print());
+        final var response = this.mvc.perform(aRequest);
 
         response.andExpect(status().isUnprocessableEntity())
-                .andExpect(header().string("Content-Type", MediaType.APPLICATION_JSON_VALUE))
+                .andExpect(header().string(ApiPathsFixture.HEADER_CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(jsonPath("$.errors", hasSize(1)))
                 .andExpect(jsonPath("$.errors[0].message", equalTo(expectedErrorMessage)));
 
@@ -318,13 +323,14 @@ class MemberAPITest {
     }
 
     @Test
-    void givenAValidId_whenCallsDeleteMember_shouldBeOK() throws Exception {
-        final var expectedId = "123";
+    @DisplayName("Given a valid id, when calls delete member, should be o k")
+    void testGivenAValidIdWhenCallsDeleteMemberShouldBeOK() throws Exception {
+        final var expectedId = TestIdsFixture.FIXED_ID;
 
         doNothing()
                 .when(deleteMemberUseCase).execute(any());
 
-        final var aRequest = delete("/members/{id}", expectedId)
+        final var aRequest = delete(ApiPathsFixture.MEMBERS_BY_ID, expectedId)
                 .accept(MediaType.APPLICATION_JSON);
 
         final var result = this.mvc.perform(aRequest);
@@ -335,26 +341,27 @@ class MemberAPITest {
     }
 
     @Test
-    void givenValidParams_whenCallsListMembers_shouldReturnMembers() throws Exception {
+    @DisplayName("Given valid params, when calls list members, should return members")
+    void testGivenValidParamsWhenCallsListMembersShouldReturnMembers() throws Exception {
         final var aMember = Member.newMember(
-                "John Doe", "11999999999", LocalDate.of(1990, 1, 1), false, MemberType.COMPONENT);
-        aMember.addWorshipDepartments(List.of(WorshipDepartmentID.from("123")));
+                MemberFixture.NAME, MemberFixture.PHONE, MemberFixture.BIRTH_DATE, false, MemberType.COMPONENT);
+        aMember.addWorshipDepartments(List.of(TestIdsFixture.worshipDepartmentId()));
 
-        final var expectedPage = 0;
-        final var expectedPerPage = 10;
-        final var expectedTerms = "john";
-        final var expectedSort = "name";
-        final var expectedDirection = "asc";
+        final var expectedPage = PaginationFixture.DEFAULT_PAGE;
+        final var expectedPerPage = PaginationFixture.DEFAULT_PER_PAGE;
+        final var expectedTerms = PaginationFixture.SEARCH_JOHN;
+        final var expectedSort = PaginationFixture.SORT_NAME;
+        final var expectedDirection = PaginationFixture.DIRECTION_ASC;
 
         final var expectedItemsCount = 1;
         final var expectedTotal = 1;
 
-        final var expectedItems = List.of(MemberListOutput.from(aMember));
+        final var expectedItems = List.of(MemberOutput.from(aMember));
 
         when(listMemberUseCase.execute(any()))
                 .thenReturn(new Pagination<>(expectedPage, expectedPerPage, expectedTotal, expectedItems));
 
-        final var aRequest = get("/members")
+        final var aRequest = get(ApiPathsFixture.MEMBERS)
                 .queryParam("page", String.valueOf(expectedPage))
                 .queryParam("perPage", String.valueOf(expectedPerPage))
                 .queryParam("sort", expectedSort)
@@ -375,7 +382,7 @@ class MemberAPITest {
                 .andExpect(jsonPath("$.items[0].birth_date", equalTo(aMember.getBirthDate().toString())))
                 .andExpect(jsonPath("$.items[0].active", equalTo(aMember.isActive())))
                 .andExpect(jsonPath("$.items[0].type", equalTo(aMember.getType().name())))
-                .andExpect(jsonPath("$.items[0].worship_departments", equalTo(List.of("123"))))
+                .andExpect(jsonPath("$.items[0].worship_departments", equalTo(List.of(TestIdsFixture.FIXED_ID))))
                 .andExpect(jsonPath("$.items[0].created_at").exists())
                 .andExpect(jsonPath("$.items[0].deleted_at").exists());
 

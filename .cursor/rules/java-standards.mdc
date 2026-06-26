@@ -1,0 +1,16 @@
+---
+description: "Ativa padrões Java ao editar arquivos .java"
+globs: ["**/*.java"]
+alwaysApply: false
+---
+
+# Padrões Java RPE
+
+## Ativação
+
+Ao editar arquivos `.java`, leia a skill **`java-mastery`** — conteúdo canônico em `.cursor/knowledge/stacks/java.md`.
+
+## Verificação
+
+- `./gradlew spotlessApply` ou `./mvnw spotless:apply`
+- `./gradlew test` ou `./mvnw test`

@@ -7,6 +7,7 @@ import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.nullValue;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
@@ -22,7 +23,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
-import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -32,9 +32,8 @@ import br.com.evoluwill.chd.admin.application.usecases.worshipdepartment.create.
 import br.com.evoluwill.chd.admin.application.usecases.worshipdepartment.create.CreateWorshipDepartmentUseCase;
 import br.com.evoluwill.chd.admin.application.usecases.worshipdepartment.delete.DeleteWorshipDepartmentUseCase;
 import br.com.evoluwill.chd.admin.application.usecases.worshipdepartment.retrieve.get.GetWorshipDepartmentByIdUseCase;
-import br.com.evoluwill.chd.admin.application.usecases.worshipdepartment.retrieve.get.WorshipDepartmentOutput;
+import br.com.evoluwill.chd.admin.application.usecases.worshipdepartment.WorshipDepartmentOutput;
 import br.com.evoluwill.chd.admin.application.usecases.worshipdepartment.retrieve.list.ListWorshipDepartmentUseCase;
-import br.com.evoluwill.chd.admin.application.usecases.worshipdepartment.retrieve.list.WorshipDepartmentListOutput;
 import br.com.evoluwill.chd.admin.application.usecases.worshipdepartment.update.UpdateWorshipDepartmentOutput;
 import br.com.evoluwill.chd.admin.application.usecases.worshipdepartment.update.UpdateWorshipDepartmentUseCase;
 import br.com.evoluwill.chd.admin.domain.exceptions.NotFoundException;
@@ -48,6 +47,11 @@ import br.com.evoluwill.chd.admin.infrastructure.api.exceptionhandler.GlobalExce
 import br.com.evoluwill.chd.admin.infrastructure.worshipdepartment.models.CreateWorshipDepartmentRequest;
 import br.com.evoluwill.chd.admin.infrastructure.worshipdepartment.models.UpdateWorshipDepartmentRequest;
 import tools.jackson.databind.ObjectMapper;
+import br.com.evoluwill.chd.admin.domain.fixture.WorshipDepartmentFixture;
+import br.com.evoluwill.chd.admin.domain.fixture.TestIdsFixture;
+import br.com.evoluwill.chd.admin.domain.fixture.ValidationFixture;
+import br.com.evoluwill.chd.admin.domain.fixture.TestMessagesFixture;
+import br.com.evoluwill.chd.admin.infrastructure.fixture.ApiPathsFixture;
 
 @ControllerTest(controllers = WorshipDepartmentController.class)
 @Import(GlobalExceptionHandler.class)
@@ -75,26 +79,26 @@ class WorshipDepartmentAPITest {
         private ListWorshipDepartmentUseCase listWorshipDepartmentUseCase;
 
         @Test
-        void givenAValidCommand_whenCallsCreateWorshipDepartment_shouldReturnWorshipDepartmentId() throws Exception {
-                final var expectedName = "Coral";
+        @DisplayName("Given a valid command, when calls create worship department, should return worship department id")
+        void testGivenAValidCommandWhenCallsCreateWorshipDepartmentShouldReturnWorshipDepartmentId() throws Exception {
+                final var expectedName = WorshipDepartmentFixture.NAME_LOUVOR;
                 final var expectedIsActive = true;
-                final var expectedId = "123";
+                final var expectedId = TestIdsFixture.FIXED_ID;
 
                 final var aCommand = new CreateWorshipDepartmentRequest(expectedName, expectedIsActive);
 
                 when(createWorshipDepartmentUseCase.execute(any()))
                                 .thenReturn(CreateWorshipDepartmentOutput.from(expectedId));
 
-                final var request = post("/worship-departments")
+                final var request = post(ApiPathsFixture.WORSHIP_DEPARTMENTS)
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(this.mapper.writeValueAsString(aCommand));
 
-                final var response = this.mvc.perform(request)
-                                .andDo(print());
+                final var response = this.mvc.perform(request);
 
                 response.andExpect(status().isCreated())
-                                .andExpect(header().string("Location", "/worship-departments/" + expectedId))
-                                .andExpect(header().string("Content-Type", MediaType.APPLICATION_JSON_VALUE))
+                                .andExpect(header().string("Location", ApiPathsFixture.worshipDepartmentLocation(expectedId)))
+                                .andExpect(header().string(ApiPathsFixture.HEADER_CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE))
                                 .andExpect(jsonPath("$.id", equalTo(expectedId)));
 
                 verify(createWorshipDepartmentUseCase).execute(argThat(cmd -> Objects.equals(expectedName, cmd.name())
@@ -102,27 +106,27 @@ class WorshipDepartmentAPITest {
         }
 
         @Test
-        void givenAnInvalidName_whenCallsCreateWorshipDepartment_shouldReturnNotification() throws Exception {
+        @DisplayName("Given an invalid name, when calls create worship department, should return notification")
+        void testGivenAnInvalidNameWhenCallsCreateWorshipDepartmentShouldReturnNotification() throws Exception {
                 final String expectedName = null;
                 final var expectedIsActive = true;
-                final var expectedErrorMessage = "'name' should not be null";
+                final var expectedErrorMessage = ValidationFixture.NAME_NULL;
 
                 final var aCommand = new CreateWorshipDepartmentRequest(expectedName, expectedIsActive);
 
                 when(createWorshipDepartmentUseCase.execute(any()))
-                                .thenThrow(new NotificationException("Error",
+                                .thenThrow(new NotificationException(TestMessagesFixture.NOTIFICATION_ERROR,
                                                 Notification.create(new Error(expectedErrorMessage))));
 
-                final var request = post("/worship-departments")
+                final var request = post(ApiPathsFixture.WORSHIP_DEPARTMENTS)
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(this.mapper.writeValueAsString(aCommand));
 
-                final var response = this.mvc.perform(request)
-                                .andDo(print());
+                final var response = this.mvc.perform(request);
 
                 response.andExpect(status().isUnprocessableEntity())
                                 .andExpect(header().string("Location", nullValue()))
-                                .andExpect(header().string("Content-Type", MediaType.APPLICATION_JSON_VALUE))
+                                .andExpect(header().string(ApiPathsFixture.HEADER_CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE))
                                 .andExpect(jsonPath("$.errors", hasSize(1)))
                                 .andExpect(jsonPath("$.errors[0].message", equalTo(expectedErrorMessage)));
 
@@ -131,8 +135,9 @@ class WorshipDepartmentAPITest {
         }
 
         @Test
-        void givenAValidId_whenCallsGetWorshipDepartmentById_shouldReturnWorshipDepartment() throws Exception {
-                final var expectedName = "Coral";
+        @DisplayName("Given a valid id, when calls get worship department by id, should return worship department")
+        void testGivenAValidIdWhenCallsGetWorshipDepartmentByIdShouldReturnWorshipDepartment() throws Exception {
+                final var expectedName = WorshipDepartmentFixture.NAME;
                 final var expectedIsActive = false;
 
                 final var worshipDepartment = WorshipDepartment.newWorshipDepartment(expectedName, expectedIsActive);
@@ -141,15 +146,14 @@ class WorshipDepartmentAPITest {
                 when(getWorshipDepartmentByIdUseCase.execute(any()))
                                 .thenReturn(WorshipDepartmentOutput.from(worshipDepartment));
 
-                final var request = get("/worship-departments/{id}", expectedId)
+                final var request = get(ApiPathsFixture.WORSHIP_DEPARTMENTS_BY_ID, expectedId)
                                 .accept(MediaType.APPLICATION_JSON)
                                 .contentType(MediaType.APPLICATION_JSON);
 
-                final var response = this.mvc.perform(request)
-                                .andDo(print());
+                final var response = this.mvc.perform(request);
 
                 response.andExpect(status().isOk())
-                                .andExpect(header().string("Content-Type", MediaType.APPLICATION_JSON_VALUE))
+                                .andExpect(header().string(ApiPathsFixture.HEADER_CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE))
                                 .andExpect(jsonPath("$.id", equalTo(expectedId)))
                                 .andExpect(jsonPath("$.name", equalTo(expectedName)))
                                 .andExpect(jsonPath("$.active", equalTo(expectedIsActive)))
@@ -163,31 +167,32 @@ class WorshipDepartmentAPITest {
         }
 
         @Test
-        void givenAnInvalidId_whenCallsGetWorshipDepartmentById_shouldReturnNotFound() throws Exception {
-                final var expectedErrorMessage = "WorshipDepartment with ID 123 was not found";
-                final var expectedId = WorshipDepartmentID.from("123");
+        @DisplayName("Given an invalid id, when calls get worship department by id, should return not found")
+        void testGivenAnInvalidIdWhenCallsGetWorshipDepartmentByIdShouldReturnNotFound() throws Exception {
+                final var expectedErrorMessage = TestMessagesFixture.worshipDepartmentNotFoundMessage();
+                final var expectedId = TestIdsFixture.worshipDepartmentId();
 
                 when(getWorshipDepartmentByIdUseCase.execute(any()))
                                 .thenThrow(NotFoundException.with(WorshipDepartment.class, expectedId));
 
-                final var request = get("/worship-departments/{id}", expectedId.getValue())
+                final var request = get(ApiPathsFixture.WORSHIP_DEPARTMENTS_BY_ID, expectedId.getValue())
                                 .accept(MediaType.APPLICATION_JSON)
                                 .contentType(MediaType.APPLICATION_JSON);
 
-                final var response = this.mvc.perform(request)
-                                .andDo(print());
+                final var response = this.mvc.perform(request);
 
                 response.andExpect(status().isNotFound())
-                                .andExpect(header().string("Content-Type", MediaType.APPLICATION_JSON_VALUE))
+                                .andExpect(header().string(ApiPathsFixture.HEADER_CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE))
                                 .andExpect(jsonPath("$.message", equalTo(expectedErrorMessage)));
 
                 verify(getWorshipDepartmentByIdUseCase).execute(eq(expectedId.getValue()));
         }
 
         @Test
-        void givenAValidCommand_whenCallsUpdateWorshipDepartment_shouldReturnWorshipDepartmentId() throws Exception {
-                final var expectedId = "123";
-                final var expectedName = "Coral";
+        @DisplayName("Given a valid command, when calls update worship department, should return worship department id")
+        void testGivenAValidCommandWhenCallsUpdateWorshipDepartmentShouldReturnWorshipDepartmentId() throws Exception {
+                final var expectedId = TestIdsFixture.FIXED_ID;
+                final var expectedName = WorshipDepartmentFixture.NAME;
                 final var expectedIsActive = true;
 
                 when(updateWorshipDepartmentUseCase.execute(any()))
@@ -195,16 +200,15 @@ class WorshipDepartmentAPITest {
 
                 final var aCommand = new UpdateWorshipDepartmentRequest(expectedName, expectedIsActive);
 
-                final var request = put("/worship-departments/{id}", expectedId)
+                final var request = put(ApiPathsFixture.WORSHIP_DEPARTMENTS_BY_ID, expectedId)
                                 .accept(MediaType.APPLICATION_JSON)
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(mapper.writeValueAsString(aCommand));
 
-                final var response = this.mvc.perform(request)
-                                .andDo(print());
+                final var response = this.mvc.perform(request);
 
                 response.andExpect(status().isOk())
-                                .andExpect(header().string("Content-Type", MediaType.APPLICATION_JSON_VALUE))
+                                .andExpect(header().string(ApiPathsFixture.HEADER_CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE))
                                 .andExpect(jsonPath("$.id", equalTo(expectedId)));
 
                 verify(updateWorshipDepartmentUseCase).execute(argThat(cmd -> Objects.equals(expectedId, cmd.id())
@@ -213,28 +217,28 @@ class WorshipDepartmentAPITest {
         }
 
         @Test
-        void givenAnInvalidName_whenCallsUpdateWorshipDepartment_shouldReturnNotification() throws Exception {
-                final var expectedId = "123";
+        @DisplayName("Given an invalid name, when calls update worship department, should return notification")
+        void testGivenAnInvalidNameWhenCallsUpdateWorshipDepartmentShouldReturnNotification() throws Exception {
+                final var expectedId = TestIdsFixture.FIXED_ID;
                 final String expectedName = null;
                 final var expectedIsActive = true;
-                final var expectedErrorMessage = "'name' should not be null";
+                final var expectedErrorMessage = ValidationFixture.NAME_NULL;
 
                 when(updateWorshipDepartmentUseCase.execute(any()))
-                                .thenThrow(new NotificationException("Error",
+                                .thenThrow(new NotificationException(TestMessagesFixture.NOTIFICATION_ERROR,
                                                 Notification.create(new Error(expectedErrorMessage))));
 
                 final var aCommand = new UpdateWorshipDepartmentRequest(expectedName, expectedIsActive);
 
-                final var request = put("/worship-departments/{id}", expectedId)
+                final var request = put(ApiPathsFixture.WORSHIP_DEPARTMENTS_BY_ID, expectedId)
                                 .accept(MediaType.APPLICATION_JSON)
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(mapper.writeValueAsString(aCommand));
 
-                final var response = this.mvc.perform(request)
-                                .andDo(print());
+                final var response = this.mvc.perform(request);
 
                 response.andExpect(status().isUnprocessableEntity())
-                                .andExpect(header().string("Content-Type", MediaType.APPLICATION_JSON_VALUE))
+                                .andExpect(header().string(ApiPathsFixture.HEADER_CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE))
                                 .andExpect(jsonPath("$.errors", hasSize(1)))
                                 .andExpect(jsonPath("$.errors[0].message", equalTo(expectedErrorMessage)));
 
@@ -244,12 +248,13 @@ class WorshipDepartmentAPITest {
         }
 
         @Test
-        void givenACommandWithInvalidId_whenCallsUpdateWorshipDepartment_shouldReturnNotFoundException()
+        @DisplayName("Given a command with invalid id, when calls update worship department, should return not found exception")
+        void testGivenACommandWithInvalidIdWhenCallsUpdateWorshipDepartmentShouldReturnNotFoundException()
                         throws Exception {
-                final var expectedId = "not-found";
-                final var expectedName = "Coral";
+                final var expectedId = TestIdsFixture.NOT_FOUND_ID;
+                final var expectedName = WorshipDepartmentFixture.NAME;
                 final var expectedIsActive = true;
-                final var expectedErrorMessage = "WorshipDepartment with ID not-found was not found";
+                final var expectedErrorMessage = TestMessagesFixture.worshipDepartmentNotFoundMessage(TestIdsFixture.NOT_FOUND_ID);
 
                 when(updateWorshipDepartmentUseCase.execute(any()))
                                 .thenThrow(NotFoundException.with(WorshipDepartment.class,
@@ -257,16 +262,15 @@ class WorshipDepartmentAPITest {
 
                 final var aCommand = new UpdateWorshipDepartmentRequest(expectedName, expectedIsActive);
 
-                final var request = put("/worship-departments/{id}", expectedId)
+                final var request = put(ApiPathsFixture.WORSHIP_DEPARTMENTS_BY_ID, expectedId)
                                 .accept(MediaType.APPLICATION_JSON)
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(mapper.writeValueAsString(aCommand));
 
-                final var response = this.mvc.perform(request)
-                                .andDo(print());
+                final var response = this.mvc.perform(request);
 
                 response.andExpect(status().isNotFound())
-                                .andExpect(header().string("Content-Type", MediaType.APPLICATION_JSON_VALUE))
+                                .andExpect(header().string(ApiPathsFixture.HEADER_CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE))
                                 .andExpect(jsonPath("$.message", equalTo(expectedErrorMessage)));
 
                 verify(updateWorshipDepartmentUseCase).execute(argThat(cmd -> Objects.equals(expectedId, cmd.id())
@@ -275,18 +279,18 @@ class WorshipDepartmentAPITest {
         }
 
         @Test
-        void givenAValidId_whenCallsDeleteWorshipDepartment_shouldReturnNoContent() throws Exception {
-                final var expectedId = "123";
+        @DisplayName("Given a valid id, when calls delete worship department, should return no content")
+        void testGivenAValidIdWhenCallsDeleteWorshipDepartmentShouldReturnNoContent() throws Exception {
+                final var expectedId = TestIdsFixture.FIXED_ID;
 
                 doNothing()
                                 .when(deleteWorshipDepartmentUseCase).execute(any());
 
-                final var request = delete("/worship-departments/{id}", expectedId)
+                final var request = delete(ApiPathsFixture.WORSHIP_DEPARTMENTS_BY_ID, expectedId)
                                 .accept(MediaType.APPLICATION_JSON)
                                 .contentType(MediaType.APPLICATION_JSON);
 
-                final var response = this.mvc.perform(request)
-                                .andDo(print());
+                final var response = this.mvc.perform(request);
 
                 response.andExpect(status().isNoContent());
 
@@ -294,19 +298,19 @@ class WorshipDepartmentAPITest {
         }
 
         @Test
-        void givenWhenCallsListWorshipDepartments_shouldReturnWorshipDepartments() throws Exception {
-                final var worshipDepartment = WorshipDepartment.newWorshipDepartment("Coral", true);
-                final var expectedItems = List.of(WorshipDepartmentListOutput.from(worshipDepartment));
+        @DisplayName("Given when calls list worship departments, should return worship departments")
+        void testGivenWhenCallsListWorshipDepartmentsShouldReturnWorshipDepartments() throws Exception {
+                final var worshipDepartment = WorshipDepartment.newWorshipDepartment(WorshipDepartmentFixture.NAME, true);
+                final var expectedItems = List.of(WorshipDepartmentOutput.from(worshipDepartment));
 
                 when(listWorshipDepartmentUseCase.execute(any()))
                                 .thenReturn(expectedItems);
 
-                final var request = get("/worship-departments")
+                final var request = get(ApiPathsFixture.WORSHIP_DEPARTMENTS)
                                 .accept(MediaType.APPLICATION_JSON)
                                 .contentType(MediaType.APPLICATION_JSON);
 
-                final var response = this.mvc.perform(request)
-                                .andDo(print());
+                final var response = this.mvc.perform(request);
 
                 response.andExpect(status().isOk())
                                 .andExpect(jsonPath("$", hasSize(1)))

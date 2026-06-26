@@ -1,25 +1,29 @@
 package br.com.evoluwill.chd.admin.application.member.create;
 
-import java.time.LocalDate;
-import java.util.List;
-
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.Test;
-import static org.mockito.ArgumentMatchers.any;
-import org.mockito.Mockito;
-import static org.mockito.Mockito.times;
-import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
-
 import br.com.evoluwill.chd.admin.IntegrationTest;
 import br.com.evoluwill.chd.admin.application.usecases.member.create.CreateMemberCommand;
 import br.com.evoluwill.chd.admin.application.usecases.member.create.CreateMemberUseCase;
 import br.com.evoluwill.chd.admin.domain.exceptions.NotificationException;
+import br.com.evoluwill.chd.admin.domain.fixture.MemberFixture;
+import br.com.evoluwill.chd.admin.domain.fixture.TestIdsFixture;
+import br.com.evoluwill.chd.admin.domain.fixture.ValidationFixture;
+import br.com.evoluwill.chd.admin.domain.fixture.WorshipDepartmentFixture;
 import br.com.evoluwill.chd.admin.domain.member.MemberGateway;
 import br.com.evoluwill.chd.admin.domain.member.MemberType;
 import br.com.evoluwill.chd.admin.domain.worshipdepartment.WorshipDepartment;
 import br.com.evoluwill.chd.admin.domain.worshipdepartment.WorshipDepartmentGateway;
 import br.com.evoluwill.chd.admin.domain.worshipdepartment.WorshipDepartmentID;
 import br.com.evoluwill.chd.admin.infrastructure.member.persistence.MemberRepository;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
+
+import java.util.List;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.times;
 
 @IntegrationTest
 class CreateMemberUseCaseIT {
@@ -37,14 +41,15 @@ class CreateMemberUseCaseIT {
     private MemberRepository memberRepository;
 
     @Test
-    void givenAValidCommand_whenCallsCreateMember_shouldReturnMemberId() {
+    @DisplayName("Given a valid command, when calls create member, should return member id")
+    void testGivenAValidCommandWhenCallsCreateMemberShouldReturnMemberId() {
         // given
         final var coral = worshipDepartmentGateway
-                .create(WorshipDepartment.newWorshipDepartment("Coral", true));
+                .create(WorshipDepartment.newWorshipDepartment(WorshipDepartmentFixture.NAME, true));
 
-        final var expectedName = "John Doe";
-        final var expectedPhone = "11999999999";
-        final var expectedBirthDate = LocalDate.of(1990, 1, 1);
+        final var expectedName = MemberFixture.NAME;
+        final var expectedPhone = MemberFixture.PHONE;
+        final var expectedBirthDate = MemberFixture.BIRTH_DATE;
         final var expectedIsActive = true;
         final var expectedMemberType = MemberType.COMPONENT;
         final var expectedWorshipDepartments = List.of(coral.getId());
@@ -74,18 +79,19 @@ class CreateMemberUseCaseIT {
         Assertions.assertTrue(
                 expectedWorshipDepartments.size() == actualMember.getWorshipDepartmentIDs().size()
                         && expectedWorshipDepartments
-                                .containsAll(actualMember.getWorshipDepartmentIDs()));
+                        .containsAll(actualMember.getWorshipDepartmentIDs()));
         Assertions.assertNotNull(actualMember.getCreatedAt());
         Assertions.assertNotNull(actualMember.getUpdatedAt());
         Assertions.assertNull(actualMember.getDeletedAt());
     }
 
     @Test
-    void givenAValidCommandWithoutWorshipDepartments_whenCallsCreateMember_shouldReturnMemberId() {
+    @DisplayName("Given a valid command without worship departments, when calls create member, should return member id")
+    void testGivenAValidCommandWithoutWorshipDepartmentsWhenCallsCreateMemberShouldReturnMemberId() {
         // given
-        final var expectedName = "John Doe";
-        final var expectedPhone = "11999999999";
-        final var expectedBirthDate = LocalDate.of(1990, 1, 1);
+        final var expectedName = MemberFixture.NAME;
+        final var expectedPhone = MemberFixture.PHONE;
+        final var expectedBirthDate = MemberFixture.BIRTH_DATE;
         final var expectedIsActive = true;
         final var expectedMemberType = MemberType.COMPONENT;
         final var expectedWorshipDepartments = List.<WorshipDepartmentID>of();
@@ -111,18 +117,19 @@ class CreateMemberUseCaseIT {
         Assertions.assertTrue(
                 expectedWorshipDepartments.size() == actualMember.getWorshipDepartmentIDs().size()
                         && expectedWorshipDepartments
-                                .containsAll(actualMember.getWorshipDepartmentIDs()));
+                        .containsAll(actualMember.getWorshipDepartmentIDs()));
         Assertions.assertNotNull(actualMember.getCreatedAt());
         Assertions.assertNotNull(actualMember.getUpdatedAt());
         Assertions.assertNull(actualMember.getDeletedAt());
     }
 
     @Test
-    void givenAValidCommandWithInactiveMember_whenCallsCreateMember_shouldReturnMemberId() {
+    @DisplayName("Given a valid command with inactive member, when calls create member, should return member id")
+    void testGivenAValidCommandWithInactiveMemberWhenCallsCreateMemberShouldReturnMemberId() {
         // given
-        final var expectedName = "John Doe";
-        final var expectedPhone = "11999999999";
-        final var expectedBirthDate = LocalDate.of(1990, 1, 1);
+        final var expectedName = MemberFixture.NAME;
+        final var expectedPhone = MemberFixture.PHONE;
+        final var expectedBirthDate = MemberFixture.BIRTH_DATE;
         final var expectedIsActive = false;
         final var expectedMemberType = MemberType.COMPONENT;
         final var expectedWorshipDepartments = List.<WorshipDepartmentID>of();
@@ -152,23 +159,24 @@ class CreateMemberUseCaseIT {
         Assertions.assertTrue(
                 expectedWorshipDepartments.size() == actualMember.getWorshipDepartmentIDs().size()
                         && expectedWorshipDepartments
-                                .containsAll(actualMember.getWorshipDepartmentIDs()));
+                        .containsAll(actualMember.getWorshipDepartmentIDs()));
         Assertions.assertNotNull(actualMember.getCreatedAt());
         Assertions.assertNotNull(actualMember.getUpdatedAt());
         Assertions.assertNotNull(actualMember.getDeletedAt());
     }
 
     @Test
-    void givenAInvalidEmptyName_whenCallsCreateMember_shouldReturnDomainException() {
+    @DisplayName("Given a invalid empty name, when calls create member, should return domain exception")
+    void testGivenAInvalidEmptyNameWhenCallsCreateMemberShouldReturnDomainException() {
         // given
         final var expectedName = " ";
         final var expectedIsActive = true;
-        final var expectedPhone = "11999999999";
-        final var expectedBirthDate = LocalDate.of(1990, 1, 1);
+        final var expectedPhone = MemberFixture.PHONE;
+        final var expectedBirthDate = MemberFixture.BIRTH_DATE;
         final var expectedMemberType = MemberType.COMPONENT;
         final var expectedWorshipDepartments = List.<WorshipDepartmentID>of();
 
-        final var expectedErrorMessage = "'name' should not be empty";
+        final var expectedErrorMessage = ValidationFixture.NAME_EMPTY;
         final var expectedErrorCount = 1;
 
         final var aCommand = CreateMemberCommand.with(
@@ -193,16 +201,17 @@ class CreateMemberUseCaseIT {
     }
 
     @Test
-    void givenAInvalidNullName_whenCallsCreateMember_shouldReturnDomainException() {
+    @DisplayName("Given a invalid null name, when calls create member, should return domain exception")
+    void testGivenAInvalidNullNameWhenCallsCreateMemberShouldReturnDomainException() {
         // given
         final String expectedName = null;
         final var expectedIsActive = true;
-        final var expectedPhone = "11999999999";
-        final var expectedBirthDate = LocalDate.of(1990, 1, 1);
+        final var expectedPhone = MemberFixture.PHONE;
+        final var expectedBirthDate = MemberFixture.BIRTH_DATE;
         final var expectedMemberType = MemberType.COMPONENT;
         final var expectedWorshipDepartments = List.<WorshipDepartmentID>of();
 
-        final var expectedErrorMessage = "'name' should not be null";
+        final var expectedErrorMessage = ValidationFixture.NAME_NULL;
         final var expectedErrorCount = 1;
 
         final var aCommand = CreateMemberCommand.with(
@@ -227,29 +236,30 @@ class CreateMemberUseCaseIT {
     }
 
     @Test
-    void givenAInvalidName_whenCallsCreateMemberAndSomeWorshipDepartmentsDoesNotExists_shouldReturnDomainException() {
+    @DisplayName("Given a invalid name, when calls create member and some worship departments does not exists, should return domain exception")
+    void testGivenAInvalidNameWhenCallsCreateMemberAndSomeWorshipDepartmentsDoesNotExistsShouldReturnDomainException() {
         // given
         final var coral = worshipDepartmentGateway
-                .create(WorshipDepartment.newWorshipDepartment("Coral", true));
+                .create(WorshipDepartment.newWorshipDepartment(WorshipDepartmentFixture.NAME, true));
         final var infantil = worshipDepartmentGateway
-                .create(WorshipDepartment.newWorshipDepartment("Infantil", true));
+                .create(WorshipDepartment.newWorshipDepartment(WorshipDepartmentFixture.NAME_INFANTIL, true));
         final var jovens = worshipDepartmentGateway
                 .create(WorshipDepartment.newWorshipDepartment("Jovens", true));
 
         final var expectName = " ";
-        final var expectedPhone = "11999999999";
-        final var expectedBirthDate = LocalDate.of(1990, 1, 1);
+        final var expectedPhone = MemberFixture.PHONE;
+        final var expectedBirthDate = MemberFixture.BIRTH_DATE;
         final var expectedIsActive = true;
         final var expectedMemberType = MemberType.COMPONENT;
         final var worshipDepartmentsWithInvalidIds = List.of(
                 coral.getId(),
                 infantil.getId(),
                 jovens.getId(),
-                WorshipDepartmentID.from("456"),
+                TestIdsFixture.worshipDepartmentId(TestIdsFixture.SECOND_ID),
                 WorshipDepartmentID.from("789"));
 
         final var expectedErrorMessageOne = "Some categories could not be found: 456, 789";
-        final var expectedErrorMessageTwo = "'name' should not be empty";
+        final var expectedErrorMessageTwo = ValidationFixture.NAME_EMPTY;
         final var expectedErrorCount = 2;
 
         final var aCommand = CreateMemberCommand.with(

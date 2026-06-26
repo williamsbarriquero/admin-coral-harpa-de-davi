@@ -5,6 +5,7 @@ import java.util.Comparator;
 import java.util.List;
 
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -20,6 +21,10 @@ import br.com.evoluwill.chd.admin.domain.worshipdepartment.WorshipDepartmentID;
 import br.com.evoluwill.chd.admin.infrastructure.member.persistence.MemberJpaEntity;
 import br.com.evoluwill.chd.admin.infrastructure.member.persistence.MemberRepository;
 import br.com.evoluwill.chd.admin.infrastructure.worshipdepartment.WorshipDepartmentPostgreSQLGateway;
+import br.com.evoluwill.chd.admin.domain.fixture.MemberFixture;
+import br.com.evoluwill.chd.admin.domain.fixture.WorshipDepartmentFixture;
+import br.com.evoluwill.chd.admin.domain.fixture.TestIdsFixture;
+import br.com.evoluwill.chd.admin.domain.fixture.PaginationFixture;
 
 @PostgreSQLGatewayTest
 class MemberPostgreSQLGatewayTest {
@@ -34,6 +39,7 @@ class MemberPostgreSQLGatewayTest {
     private MemberRepository memberRepository;
 
     @Test
+    @DisplayName("should inject dependencies")
     void testDependenciesInjected() {
         Assertions.assertNotNull(worshipDepartmentGateway);
         Assertions.assertNotNull(memberGateway);
@@ -41,12 +47,13 @@ class MemberPostgreSQLGatewayTest {
     }
 
     @Test
-    void givenAValidMember_whenCallsCreate_shouldPersistMember() {
-        final var coral = worshipDepartmentGateway.create(WorshipDepartment.newWorshipDepartment("Coral", true));
+    @DisplayName("Given a valid member, when calls create, should persist member")
+    void testGivenAValidMemberWhenCallsCreateShouldPersistMember() {
+        final var coral = worshipDepartmentGateway.create(WorshipDepartment.newWorshipDepartment(WorshipDepartmentFixture.NAME, true));
 
-        final var expectedName = "John Doe";
-        final var expectedPhone = "11999999999";
-        final var expectedBirthDate = LocalDate.of(1990, 1, 1);
+        final var expectedName = MemberFixture.NAME;
+        final var expectedPhone = MemberFixture.PHONE;
+        final var expectedBirthDate = MemberFixture.BIRTH_DATE;
         final var expectedIsActive = true;
         final var expectedMemberType = MemberType.COMPONENT;
         final var expectedWorshipDepartments = List.of(coral.getId());
@@ -96,10 +103,11 @@ class MemberPostgreSQLGatewayTest {
     }
 
     @Test
-    void givenAValidMemberWithoutWorshipDepartments_whenCallsCreate_shouldPersistMember() {
-        final var expectedName = "John Doe";
-        final var expectedPhone = "11999999999";
-        final var expectedBirthDate = LocalDate.of(1990, 1, 1);
+    @DisplayName("Given a valid member without worship departments, when calls create, should persist member")
+    void testGivenAValidMemberWithoutWorshipDepartmentsWhenCallsCreateShouldPersistMember() {
+        final var expectedName = MemberFixture.NAME;
+        final var expectedPhone = MemberFixture.PHONE;
+        final var expectedBirthDate = MemberFixture.BIRTH_DATE;
         final var expectedIsActive = true;
         final var expectedMemberType = MemberType.COMPONENT;
         final var expectedWorshipDepartments = List.<WorshipDepartmentID>of();
@@ -137,13 +145,14 @@ class MemberPostgreSQLGatewayTest {
     }
 
     @Test
-    void givenAValidMemberWithoutWorshipDepartments_whenCallsUpdateWithWorshipDepartments_shouldPersistMember() {
-        final var coral = worshipDepartmentGateway.create(WorshipDepartment.newWorshipDepartment("Coral", true));
-        final var louvor = worshipDepartmentGateway.create(WorshipDepartment.newWorshipDepartment("Louvor", true));
+    @DisplayName("Given a valid member without worship departments, when calls update with worship departments, should persist member")
+    void testGivenAValidMemberWithoutWorshipDepartmentsWhenCallsUpdateWithWorshipDepartmentsShouldPersistMember() {
+        final var coral = worshipDepartmentGateway.create(WorshipDepartment.newWorshipDepartment(WorshipDepartmentFixture.NAME, true));
+        final var louvor = worshipDepartmentGateway.create(WorshipDepartment.newWorshipDepartment(WorshipDepartmentFixture.NAME_LOUVOR, true));
 
-        final var expectedName = "John Doe";
-        final var expectedPhone = "11999999999";
-        final var expectedBirthDate = LocalDate.of(1990, 1, 1);
+        final var expectedName = MemberFixture.NAME;
+        final var expectedPhone = MemberFixture.PHONE;
+        final var expectedBirthDate = MemberFixture.BIRTH_DATE;
         final var expectedIsActive = true;
         final var expectedMemberType = MemberType.COMPONENT;
         final var expectedWorshipDepartments = List.of(coral.getId(), louvor.getId());
@@ -182,13 +191,14 @@ class MemberPostgreSQLGatewayTest {
     }
 
     @Test
-    void givenAValidMemberWithWorshipDepartments_whenCallsUpdateCleaningWorshipDepartments_shouldPersistMember() {
-        final var coral = worshipDepartmentGateway.create(WorshipDepartment.newWorshipDepartment("Coral", true));
-        final var louvor = worshipDepartmentGateway.create(WorshipDepartment.newWorshipDepartment("Louvor", true));
+    @DisplayName("Given a valid member with worship departments, when calls update cleaning worship departments, should persist member")
+    void testGivenAValidMemberWithWorshipDepartmentsWhenCallsUpdateCleaningWorshipDepartmentsShouldPersistMember() {
+        final var coral = worshipDepartmentGateway.create(WorshipDepartment.newWorshipDepartment(WorshipDepartmentFixture.NAME, true));
+        final var louvor = worshipDepartmentGateway.create(WorshipDepartment.newWorshipDepartment(WorshipDepartmentFixture.NAME_LOUVOR, true));
 
-        final var expectedName = "John Doe";
-        final var expectedPhone = "11999999999";
-        final var expectedBirthDate = LocalDate.of(1990, 1, 1);
+        final var expectedName = MemberFixture.NAME;
+        final var expectedPhone = MemberFixture.PHONE;
+        final var expectedBirthDate = MemberFixture.BIRTH_DATE;
         final var expectedIsActive = true;
         final var expectedMemberType = MemberType.COMPONENT;
         final var expectedWorshipDepartments = List.<WorshipDepartmentID>of();
@@ -225,10 +235,11 @@ class MemberPostgreSQLGatewayTest {
     }
 
     @Test
-    void givenAValidMemberInactive_whenCallsUpdateActivating_shouldPersistMember() {
-        final var expectedName = "John Doe";
-        final var expectedPhone = "11999999999";
-        final var expectedBirthDate = LocalDate.of(1990, 1, 1);
+    @DisplayName("Given a valid member inactive, when calls update activating, should persist member")
+    void testGivenAValidMemberInactiveWhenCallsUpdateActivatingShouldPersistMember() {
+        final var expectedName = MemberFixture.NAME;
+        final var expectedPhone = MemberFixture.PHONE;
+        final var expectedBirthDate = MemberFixture.BIRTH_DATE;
         final var expectedIsActive = true;
         final var expectedMemberType = MemberType.COMPONENT;
         final var expectedWorshipDepartments = List.<WorshipDepartmentID>of();
@@ -266,10 +277,11 @@ class MemberPostgreSQLGatewayTest {
     }
 
     @Test
-    void givenAValidMemberActive_whenCallsUpdateInactivating_shouldPersistMember() {
-        final var expectedName = "John Doe";
-        final var expectedPhone = "11999999999";
-        final var expectedBirthDate = LocalDate.of(1990, 1, 1);
+    @DisplayName("Given a valid member active, when calls update inactivating, should persist member")
+    void testGivenAValidMemberActiveWhenCallsUpdateInactivatingShouldPersistMember() {
+        final var expectedName = MemberFixture.NAME;
+        final var expectedPhone = MemberFixture.PHONE;
+        final var expectedBirthDate = MemberFixture.BIRTH_DATE;
         final var expectedIsActive = false;
         final var expectedMemberType = MemberType.COMPONENT;
         final var expectedWorshipDepartments = List.<WorshipDepartmentID>of();
@@ -302,8 +314,9 @@ class MemberPostgreSQLGatewayTest {
     }
 
     @Test
-    void givenTwoMembersAndOnePersisted_whenCallsExistsByIds_shouldReturnPersistedID() {
-        final var aMember = Member.newMember("John Doe", "11999999999", LocalDate.of(1990, 1, 1), true,
+    @DisplayName("Given two members and one persisted, when calls exists by ids, should return persisted i d")
+    void testGivenTwoMembersAndOnePersistedWhenCallsExistsByIdsShouldReturnPersistedID() {
+        final var aMember = Member.newMember(MemberFixture.NAME, MemberFixture.PHONE, MemberFixture.BIRTH_DATE, true,
                 MemberType.COMPONENT);
 
         final var expectedItems = 1;
@@ -311,15 +324,16 @@ class MemberPostgreSQLGatewayTest {
 
         memberRepository.saveAndFlush(MemberJpaEntity.from(aMember));
 
-        final var actualMembers = memberGateway.existsByIds(List.of(MemberID.from("123"), expectedId));
+        final var actualMembers = memberGateway.existsByIds(List.of(TestIdsFixture.memberId(), expectedId));
 
         Assertions.assertEquals(expectedItems, actualMembers.size());
         Assertions.assertEquals(expectedId.getValue(), actualMembers.get(0).getValue());
     }
 
     @Test
-    void givenAPrePersistedMember_whenCallsDeleteById_shouldDeleteMember() {
-        final var aMember = Member.newMember("John Doe", "11999999999", LocalDate.of(1990, 1, 1), true,
+    @DisplayName("Given a pre persisted member, when calls delete by id, should delete member")
+    void testGivenAPrePersistedMemberWhenCallsDeleteByIdShouldDeleteMember() {
+        final var aMember = Member.newMember(MemberFixture.NAME, MemberFixture.PHONE, MemberFixture.BIRTH_DATE, true,
                 MemberType.COMPONENT);
 
         memberRepository.saveAndFlush(MemberJpaEntity.from(aMember));
@@ -332,22 +346,24 @@ class MemberPostgreSQLGatewayTest {
     }
 
     @Test
-    void givenAnInvalidMember_whenCallsDeleteById_shouldReturnOK() {
+    @DisplayName("Given an invalid member, when calls delete by id, should return o k")
+    void testGivenAnInvalidMemberWhenCallsDeleteByIdShouldReturnOK() {
         Assertions.assertEquals(0, memberRepository.count());
 
-        memberGateway.deleteById(MemberID.from("123"));
+        memberGateway.deleteById(TestIdsFixture.memberId());
 
         Assertions.assertEquals(0, memberRepository.count());
     }
 
     @Test
-    void givenAPrePersistedMember_whenCallsFindById_shouldReturnMember() {
-        final var coral = worshipDepartmentGateway.create(WorshipDepartment.newWorshipDepartment("Coral", true));
-        final var louvor = worshipDepartmentGateway.create(WorshipDepartment.newWorshipDepartment("Louvor", true));
+    @DisplayName("Given a pre persisted member, when calls find by id, should return member")
+    void testGivenAPrePersistedMemberWhenCallsFindByIdShouldReturnMember() {
+        final var coral = worshipDepartmentGateway.create(WorshipDepartment.newWorshipDepartment(WorshipDepartmentFixture.NAME, true));
+        final var louvor = worshipDepartmentGateway.create(WorshipDepartment.newWorshipDepartment(WorshipDepartmentFixture.NAME_LOUVOR, true));
 
-        final var expectedName = "John Doe";
-        final var expectedPhone = "11999999999";
-        final var expectedBirthDate = LocalDate.of(1990, 1, 1);
+        final var expectedName = MemberFixture.NAME;
+        final var expectedPhone = MemberFixture.PHONE;
+        final var expectedBirthDate = MemberFixture.BIRTH_DATE;
         final var expectedIsActive = true;
         final var expectedMemberType = MemberType.COMPONENT;
         final var expectedWorshipDepartments = List.of(coral.getId(), louvor.getId());
@@ -377,8 +393,9 @@ class MemberPostgreSQLGatewayTest {
     }
 
     @Test
-    void givenAInvalidMemberId_whenCallsFindById_shouldReturnEmpty() {
-        final var expectedId = MemberID.from("123");
+    @DisplayName("Given a invalid member id, when calls find by id, should return empty")
+    void testGivenAInvalidMemberIdWhenCallsFindByIdShouldReturnEmpty() {
+        final var expectedId = TestIdsFixture.memberId();
 
         Assertions.assertEquals(0, memberRepository.count());
 
@@ -388,12 +405,13 @@ class MemberPostgreSQLGatewayTest {
     }
 
     @Test
-    void givenEmptyMembers_whenCallFindAll_shouldReturnEmptyList() {
-        final var expectedPage = 0;
+    @DisplayName("Given empty members, when call find all, should return empty list")
+    void testGivenEmptyMembersWhenCallFindAllShouldReturnEmptyList() {
+        final var expectedPage = PaginationFixture.DEFAULT_PAGE;
         final var expectedPerPage = 1;
         final var expectedTerms = "";
-        final var expectedSort = "name";
-        final var expectedDirection = "asc";
+        final var expectedSort = PaginationFixture.SORT_NAME;
+        final var expectedDirection = PaginationFixture.DIRECTION_ASC;
         final var expectedTotal = 0;
 
         final var aQuery = new SearchQuery(expectedPage, expectedPerPage, expectedTerms, expectedSort,
@@ -414,7 +432,8 @@ class MemberPostgreSQLGatewayTest {
             "pedr,0,10,1,1,Pedro Santos",
             "1990,0,10,1,1,John Doe",
             "1985,0,10,1,1,Jane Smith", })
-    void givenAValidTerm_whenCallsFindAll_shouldReturnFiltered(
+    @DisplayName("Given valid term {0}, when calls find all, should return filtered")
+    void testGivenAValidTermWhenCallsFindAllShouldReturnFiltered(
             final String expectedTerms,
             final int expectedPage,
             final int expectedPerPage,
@@ -422,8 +441,8 @@ class MemberPostgreSQLGatewayTest {
             final long expectedTotal,
             final String expectedMemberName) {
         mockMembers();
-        final var expectedSort = "name";
-        final var expectedDirection = "asc";
+        final var expectedSort = PaginationFixture.SORT_NAME;
+        final var expectedDirection = PaginationFixture.DIRECTION_ASC;
 
         final var aQuery = new SearchQuery(expectedPage, expectedPerPage, expectedTerms, expectedSort,
                 expectedDirection);
@@ -443,7 +462,8 @@ class MemberPostgreSQLGatewayTest {
             "name,desc,0,10,5,5,Pedro Santos",
             "createdAt,asc,0,10,5,5,John Doe",
             "createdAt,desc,0,10,5,5,Carlos Oliveira", })
-    void givenAValidSortAndDirection_whenCallsFindAll_shouldReturnOrdered(
+    @DisplayName("Given valid sort {0} and direction {1}, when calls find all, should return ordered")
+    void testGivenAValidSortAndDirectionWhenCallsFindAllShouldReturnOrdered(
             final String expectedSort,
             final String expectedDirection,
             final int expectedPage,
@@ -471,7 +491,8 @@ class MemberPostgreSQLGatewayTest {
             "0,2,2,5,Carlos Oliveira;Jane Smith",
             "1,2,2,5,John Doe;Maria Silva",
             "2,2,1,5,Pedro Santos", })
-    void givenAValidPaging_whenCallsFindAll_shouldReturnPaged(
+    @DisplayName("Given page {0} and per page {1}, when calls find all, should return paged")
+    void testGivenAValidPagingWhenCallsFindAllShouldReturnPaged(
             final int expectedPage,
             final int expectedPerPage,
             final int expectedItemsCount,
@@ -479,8 +500,8 @@ class MemberPostgreSQLGatewayTest {
             final String expectedMembers) {
         mockMembers();
         final var expectedTerms = "";
-        final var expectedSort = "name";
-        final var expectedDirection = "asc";
+        final var expectedSort = PaginationFixture.SORT_NAME;
+        final var expectedDirection = PaginationFixture.DIRECTION_ASC;
 
         final var aQuery = new SearchQuery(expectedPage, expectedPerPage, expectedTerms, expectedSort,
                 expectedDirection);
@@ -500,15 +521,15 @@ class MemberPostgreSQLGatewayTest {
     }
 
     private void mockMembers() {
-        final var coral = worshipDepartmentGateway.create(WorshipDepartment.newWorshipDepartment("Coral", true));
-        final var louvor = worshipDepartmentGateway.create(WorshipDepartment.newWorshipDepartment("Louvor", true));
+        final var coral = worshipDepartmentGateway.create(WorshipDepartment.newWorshipDepartment(WorshipDepartmentFixture.NAME, true));
+        final var louvor = worshipDepartmentGateway.create(WorshipDepartment.newWorshipDepartment(WorshipDepartmentFixture.NAME_LOUVOR, true));
 
         memberRepository.saveAllAndFlush(List.of(
                 MemberJpaEntity.from(newMemberWithDepartments(
-                        "John Doe", "11999999999", LocalDate.of(1990, 1, 1), true, MemberType.COMPONENT,
+                        MemberFixture.NAME, MemberFixture.PHONE, MemberFixture.BIRTH_DATE, true, MemberType.COMPONENT,
                         List.of(coral.getId()))),
                 MemberJpaEntity.from(newMemberWithDepartments(
-                        "Jane Smith", "11888888888", LocalDate.of(1985, 5, 15), true, MemberType.COMPONENT,
+                        "Jane Smith", MemberFixture.ALT_PHONE, LocalDate.of(1985, 5, 15), true, MemberType.COMPONENT,
                         List.of(louvor.getId()))),
                 MemberJpaEntity.from(newMemberWithDepartments(
                         "Pedro Santos", "11777777777", LocalDate.of(1995, 12, 20), true, MemberType.COMPONENT,

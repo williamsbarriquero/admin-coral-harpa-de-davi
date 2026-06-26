@@ -1,6 +1,7 @@
 package br.com.evoluwill.chd.admin.domain.validation.handler;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import br.com.evoluwill.chd.admin.domain.exceptions.DomainException;
@@ -45,14 +46,14 @@ public class Notification implements ValidationHandler {
             return validation.validate();
         } catch (final DomainException ex) {
             this.errors.addAll(ex.getErrors());
-        } catch (final Throwable t) {
-            this.errors.add(new Error(t.getMessage()));
+        } catch (final RuntimeException ex) {
+            this.errors.add(new Error(ex.getMessage()));
         }
         return null;
     }
 
     @Override
     public List<Error> getErrors() {
-        return this.errors;
+        return Collections.unmodifiableList(this.errors);
     }
 }

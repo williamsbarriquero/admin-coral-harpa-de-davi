@@ -3,6 +3,7 @@ package br.com.evoluwill.chd.admin.application.usecases.worshipdepartment.retrie
 import java.util.List;
 import java.util.Objects;
 
+import br.com.evoluwill.chd.admin.application.usecases.worshipdepartment.WorshipDepartmentOutput;
 import br.com.evoluwill.chd.admin.domain.worshipdepartment.WorshipDepartmentGateway;
 
 public class DefaultListWorshipDepartmentUseCase extends ListWorshipDepartmentUseCase {
@@ -14,9 +15,9 @@ public class DefaultListWorshipDepartmentUseCase extends ListWorshipDepartmentUs
     }
 
     @Override
-    public List<WorshipDepartmentListOutput> execute(final Void unused) {
+    public List<WorshipDepartmentOutput> execute(final Void unused) {
         return this.worshipDepartmentGateway.findAll().stream()
-                .map(WorshipDepartmentListOutput::from)
+                .map(WorshipDepartmentOutput::from)
                 .toList();
     }
 }

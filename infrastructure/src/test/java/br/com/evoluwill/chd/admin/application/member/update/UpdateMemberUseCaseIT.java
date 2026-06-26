@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -23,6 +24,10 @@ import br.com.evoluwill.chd.admin.domain.worshipdepartment.WorshipDepartment;
 import br.com.evoluwill.chd.admin.domain.worshipdepartment.WorshipDepartmentGateway;
 import br.com.evoluwill.chd.admin.domain.worshipdepartment.WorshipDepartmentID;
 import br.com.evoluwill.chd.admin.infrastructure.member.persistence.MemberRepository;
+import br.com.evoluwill.chd.admin.domain.fixture.MemberFixture;
+import br.com.evoluwill.chd.admin.domain.fixture.WorshipDepartmentFixture;
+import br.com.evoluwill.chd.admin.domain.fixture.ValidationFixture;
+import br.com.evoluwill.chd.admin.domain.fixture.TestIdsFixture;
 
 @IntegrationTest
 class UpdateMemberUseCaseIT {
@@ -40,15 +45,16 @@ class UpdateMemberUseCaseIT {
     private MemberRepository memberRepository;
 
     @Test
-    void givenAValidCommand_whenCallsUpdateMember_shouldReturnMemberId() {
+    @DisplayName("Given a valid command, when calls update member, should return member id")
+    void testGivenAValidCommandWhenCallsUpdateMemberShouldReturnMemberId() {
         // given
         final var aMember = memberGateway.create(
-                Member.newMember("John Doe", "11999999999", LocalDate.of(1990, 1, 1), true, MemberType.COMPONENT));
+                MemberFixture.newDefaultMember());
 
         final var expectedId = aMember.getId();
-        final var expectedName = "Jane Doe";
-        final var expectedPhone = "11888888888";
-        final var expectedBirthDate = LocalDate.of(1985, 5, 20);
+        final var expectedName = MemberFixture.ALT_NAME;
+        final var expectedPhone = MemberFixture.ALT_PHONE;
+        final var expectedBirthDate = MemberFixture.ALT_BIRTH_DATE;
         final var expectedIsActive = true;
         final var expectedMemberType = MemberType.LEADER;
         final var expectedWorshipDepartments = List.<WorshipDepartmentID>of();
@@ -86,18 +92,19 @@ class UpdateMemberUseCaseIT {
     }
 
     @Test
-    void givenAValidCommandWithWorshipDepartments_whenCallsUpdateMember_shouldReturnMemberId() {
+    @DisplayName("Given a valid command with worship departments, when calls update member, should return member id")
+    void testGivenAValidCommandWithWorshipDepartmentsWhenCallsUpdateMemberShouldReturnMemberId() {
         // given
-        final var coral = worshipDepartmentGateway.create(WorshipDepartment.newWorshipDepartment("Coral", true));
-        final var louvor = worshipDepartmentGateway.create(WorshipDepartment.newWorshipDepartment("Louvor", true));
+        final var coral = worshipDepartmentGateway.create(WorshipDepartment.newWorshipDepartment(WorshipDepartmentFixture.NAME, true));
+        final var louvor = worshipDepartmentGateway.create(WorshipDepartment.newWorshipDepartment(WorshipDepartmentFixture.NAME_LOUVOR, true));
 
         final var aMember = memberGateway.create(
-                Member.newMember("John Doe", "11999999999", LocalDate.of(1990, 1, 1), true, MemberType.COMPONENT));
+                MemberFixture.newDefaultMember());
 
         final var expectedId = aMember.getId();
-        final var expectedName = "Jane Doe";
-        final var expectedPhone = "11888888888";
-        final var expectedBirthDate = LocalDate.of(1985, 5, 20);
+        final var expectedName = MemberFixture.ALT_NAME;
+        final var expectedPhone = MemberFixture.ALT_PHONE;
+        final var expectedBirthDate = MemberFixture.ALT_BIRTH_DATE;
         final var expectedIsActive = true;
         final var expectedMemberType = MemberType.LEADER;
         final var expectedWorshipDepartments = List.of(coral.getId(), louvor.getId());
@@ -135,15 +142,16 @@ class UpdateMemberUseCaseIT {
     }
 
     @Test
-    void givenAValidCommandWithInactiveMember_whenCallsUpdateMember_shouldReturnMemberId() {
+    @DisplayName("Given a valid command with inactive member, when calls update member, should return member id")
+    void testGivenAValidCommandWithInactiveMemberWhenCallsUpdateMemberShouldReturnMemberId() {
         // given
         final var aMember = memberGateway.create(
-                Member.newMember("John Doe", "11999999999", LocalDate.of(1990, 1, 1), true, MemberType.COMPONENT));
+                MemberFixture.newDefaultMember());
 
         final var expectedId = aMember.getId();
-        final var expectedName = "Jane Doe";
-        final var expectedPhone = "11888888888";
-        final var expectedBirthDate = LocalDate.of(1985, 5, 20);
+        final var expectedName = MemberFixture.ALT_NAME;
+        final var expectedPhone = MemberFixture.ALT_PHONE;
+        final var expectedBirthDate = MemberFixture.ALT_BIRTH_DATE;
         final var expectedIsActive = false;
         final var expectedMemberType = MemberType.LEADER;
         final var expectedWorshipDepartments = List.<WorshipDepartmentID>of();
@@ -181,21 +189,22 @@ class UpdateMemberUseCaseIT {
     }
 
     @Test
-    void givenAnInvalidName_whenCallsUpdateMember_shouldReturnNotificationException() {
+    @DisplayName("Given an invalid name, when calls update member, should return notification exception")
+    void testGivenAnInvalidNameWhenCallsUpdateMemberShouldReturnNotificationException() {
         // given
         final var aMember = memberGateway.create(
-                Member.newMember("John Doe", "11999999999", LocalDate.of(1990, 1, 1), true, MemberType.COMPONENT));
+                MemberFixture.newDefaultMember());
 
         final var expectedId = aMember.getId();
         final String expectedName = null;
-        final var expectedPhone = "11888888888";
-        final var expectedBirthDate = LocalDate.of(1985, 5, 20);
+        final var expectedPhone = MemberFixture.ALT_PHONE;
+        final var expectedBirthDate = MemberFixture.ALT_BIRTH_DATE;
         final var expectedMemberType = MemberType.LEADER;
         final var expectedIsActive = true;
         final var expectedWorshipDepartments = List.<WorshipDepartmentID>of();
 
         final var expectedErrorCount = 1;
-        final var expectedErrorMessage = "'name' should not be null";
+        final var expectedErrorMessage = ValidationFixture.NAME_NULL;
 
         final var aCommand = UpdateMemberCommand.with(
                 expectedId.getValue(),
@@ -223,20 +232,21 @@ class UpdateMemberUseCaseIT {
     }
 
     @Test
-    void givenAnInvalidName_whenCallsUpdateMemberAndSomeWorshipDepartmentsDoesNotExists_shouldReturnNotificationException() {
+    @DisplayName("Given an invalid name, when calls update member and some worship departments does not exists, should return notification exception")
+    void testGivenAnInvalidNameWhenCallsUpdateMemberAndSomeWorshipDepartmentsDoesNotExistsShouldReturnNotificationException() {
         // given
-        final var coral = worshipDepartmentGateway.create(WorshipDepartment.newWorshipDepartment("Coral", true));
-        final var louvor = worshipDepartmentGateway.create(WorshipDepartment.newWorshipDepartment("Louvor", true));
-        final var infantil = worshipDepartmentGateway.create(WorshipDepartment.newWorshipDepartment("Infantil", true));
+        final var coral = worshipDepartmentGateway.create(WorshipDepartment.newWorshipDepartment(WorshipDepartmentFixture.NAME, true));
+        final var louvor = worshipDepartmentGateway.create(WorshipDepartment.newWorshipDepartment(WorshipDepartmentFixture.NAME_LOUVOR, true));
+        final var infantil = worshipDepartmentGateway.create(WorshipDepartment.newWorshipDepartment(WorshipDepartmentFixture.NAME_INFANTIL, true));
         final var jovens = worshipDepartmentGateway.create(WorshipDepartment.newWorshipDepartment("Jovens", true));
 
         final var aMember = memberGateway.create(
-                Member.newMember("John Doe", "11999999999", LocalDate.of(1990, 1, 1), true, MemberType.COMPONENT));
+                MemberFixture.newDefaultMember());
 
         final var expectedId = aMember.getId();
         final String expectedName = null;
-        final var expectedPhone = "11888888888";
-        final var expectedBirthDate = LocalDate.of(1985, 5, 20);
+        final var expectedPhone = MemberFixture.ALT_PHONE;
+        final var expectedBirthDate = MemberFixture.ALT_BIRTH_DATE;
         final var expectedMemberType = MemberType.LEADER;
         final var expectedIsActive = true;
         final var worshipDepartmentsWithInvalidIds = List.of(
@@ -244,12 +254,12 @@ class UpdateMemberUseCaseIT {
                 louvor.getId(),
                 infantil.getId(),
                 jovens.getId(),
-                WorshipDepartmentID.from("456"),
+                TestIdsFixture.worshipDepartmentId(TestIdsFixture.SECOND_ID),
                 WorshipDepartmentID.from("789"));
 
         final var expectedErrorCount = 2;
         final var expectedErrorMessageOne = "Some worship departments could not be found: 456, 789";
-        final var expectedErrorMessageTwo = "'name' should not be null";
+        final var expectedErrorMessageTwo = ValidationFixture.NAME_NULL;
 
         final var aCommand = UpdateMemberCommand.with(
                 expectedId.getValue(),
